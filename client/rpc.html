@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build · YEW</title><meta name="description" content="JSON-RPC 2.0 for the YEW testnet, open to any origin, plus a small SDK that signs ML-DSA payments locally.">
+<meta property="og:title" content="Send JSON. Move coins."><meta property="og:description" content="An open JSON-RPC endpoint and a small SDK that signs ML-DSA payments on your side."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+.ep{display:flex;gap:10px;max-width:720px;margin:30px auto 0}.ep code{flex:1;min-width:0;border:1px solid var(--line2);border-radius:8px;padding:14px 16px;font-size:14.5px;color:var(--hi);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--carbon)}
+.pn h3{display:flex;justify-content:space-between;align-items:center;gap:12px}.pn h3 span{font:400 12px var(--mono);color:var(--dim)}pre.code{white-space:pre-wrap;overflow-wrap:anywhere}#res{max-height:420px;overflow:auto;color:var(--mu)}#run2{color:var(--mu);min-height:146px}
+.c{color:var(--dim)}.s{color:#8dff93}.w{color:var(--ice)}td button{background:none;border:0;color:var(--hi);font:inherit;cursor:pointer;text-align:left}td button:hover{text-decoration:underline}
+@media(max-width:560px){.ep{flex-direction:column}#ml tr{display:block;border-bottom:1px solid var(--line);padding:12px 4px}#ml td{display:block;border:0;padding:3px 8px}thead{display:none}}
+</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Build</span><h1>Send JSON.<br><span class="g">Move coins.</span></h1><p>A JSON-RPC 2.0 endpoint that answers any origin, with no API key and no account. The yew.js file signs payments on your side, so your secret key never travels.</p></section>
+<div class="ep"><code id="ep"></code><button class="btn pri" id="cp">Copy</button></div>
+<div class="kpis" id="kp"></div>
+<div class="two" style="margin-top:20px">
+ <form class="card pn" id="f"><h3>Try a method <span id="ms"></span></h3><label class="lbl" for="m">Method</label><select id="m" style="margin-top:7px"></select><div class="f"><label class="lbl" for="p">Params, a JSON array</label><textarea id="p" spellcheck="false" style="min-height:76px">[]</textarea></div><button class="btn pri full">Send the request</button><pre class="code" id="res">The answer shows up here.</pre></form>
+ <div class="card pn"><h3>A signed payment <button class="btn" id="go">Run it here</button></h3><pre class="code" id="src"></pre><pre class="code" id="run2">Press run. This page loads yew.js and does exactly that, on the testnet.</pre></div>
+</div>
+<div class="card" style="margin-top:20px;padding:0 6px 6px"><h3 style="padding:22px 14px 8px;font-size:19px">Methods</h3><div class="tw"><table><thead><tr><th>Name</th><th>Params</th><th>What you get</th></tr></thead><tbody id="ml"></tbody></table></div></div>
+</main>
+<script src="/common.js"></script><script type="module">
+import { YEW, wallet } from '/yew.js';
+shell('/rpc');
+const yew = new YEW(), url = siteUrl() + '/rpc', M = [['yew_blockNumber', '[]', 'Height of the newest block'], ['yew_getBlock', '["latest"]', 'A block by height, hash or "latest". Add true for full transactions.'], ['yew_getBalance', '["yew1…"]', 'tYEW and tUSD of an account'], ['yew_getAccount', '["yew1…"]', 'Balance, next nonce and number of transactions'],
+  ['yew_getTransaction', '["hash"]', 'A transaction that is in a block, or null'], ['yew_sendTransaction', '[{from,to,amount,nonce,fee,pub,sig}]', 'Sends a payment signed with ML-DSA-44'], ['yew_requestFaucet', '["yew1…"]', '1,000 tYEW and 50 tUSD, once an hour'], ['yew_verify', '["message","pub","sig","ML-DSA-65"]', 'Whether an ML-DSA-44, 65 or 87 signature checks out'],
+  ['yew_getValidators', '[]', 'The whole signing set'], ['yew_getPending', '[]', 'The header being signed in this slot'], ['yew_getPool', '[]', 'DEX reserves, price and recent swaps'], ['yew_getVault', '["yew1…"]', 'A vault with its balance and proposals'], ['yew_estimateFee', '[]', 'The network fee'], ['yew_chainId', '[]', 'The chain id'], ['yew_algorithms', '[]', 'Signature and hash schemes in use']];
+$('ep').textContent = url; $('cp').onclick = () => copy(url); $('m').innerHTML = M.map(([m]) => `<option>${m}</option>`).join(''); $('ml').innerHTML = M.map(([m, p, d]) => `<tr><td><button data-m="${m}">${m}</button></td><td class="dim">${esc(p)}</td><td class="mu">${esc(d)}</td></tr>`).join('');
+const pick = (m) => { $('m').value = m; const p = M.find((x) => x[0] === m)[1]; $('p').value = /…|hash|message|from/.test(p) ? '[]' : p; $('p').placeholder = p; }; $('m').onchange = () => pick($('m').value);
+$('ml').onclick = (e) => { const m = e.target.dataset.m; if (m) { pick(m); $('f').scrollIntoView({ block: 'center' }); } };
+$('f').onsubmit = async (e) => { e.preventDefault(); let params; try { params = JSON.parse($('p').value || '[]'); } catch { return ($('res').textContent = 'Params have to be a JSON array, for example ["latest"].'); } const t = performance.now();
+  try { const r = await (await fetch('/rpc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: $('m').value, params }) })).json(), s = JSON.stringify(r, null, 2); $('ms').textContent = Math.round(performance.now() - t) + ' ms'; $('res').textContent = s.length > 8000 ? s.slice(0, 8000) + '\n… cut here' : s; } catch { $('res').textContent = 'The node is not reachable right now.'; } };
+$('src').innerHTML = `<span class="w">import</span> { YEW, wallet } <span class="w">from</span> <span class="s">'${siteUrl()}/yew.js'</span>;
+
+<span class="w">const</span> yew = <span class="w">new</span> YEW();
+<span class="w">const</span> me = <span class="w">await</span> wallet();   <span class="c">// ML-DSA-44 key, made right here</span>
+<span class="w">await</span> yew.call(<span class="s">'yew_requestFaucet'</span>, me.address);
+<span class="w">const</span> { hash } = <span class="w">await</span> yew.send(me, <span class="s">'yew1…'</span>, 25);
+<span class="w">await</span> yew.wait(hash);             <span class="c">// in a block</span>`;
+$('go').onclick = async () => { const out = []; const say = (h) => { out.push(h); $('run2').innerHTML = out.join('\n'); }; $('go').disabled = true;
+  try { say(`${esc(await yew.chainId())}, block ${(await yew.blockNumber()).toLocaleString()}`); const me = await wallet(); say(`New wallet <span class="hi">${me.address}</span>`); const f = await yew.call('yew_requestFaucet', me.address); say(`The faucet sent ${num(f.tYEW)} tYEW`);
+    const t = performance.now(), { hash } = await yew.send(me, 'yew1' + '5e'.repeat(20), 25); say(`25 tYEW signed and accepted in ${Math.round(performance.now() - t)} ms`); say('Waiting for the next block…'); const x = await yew.wait(hash); say(`<span class="okc">In block ${x.block.toLocaleString()}.</span> <a class="l" href="/explorer/tx/${esc(hash)}">See it</a>`);
+  } catch (e) { say(`<span class="bad">${esc(e instanceof TypeError || e instanceof SyntaxError ? 'The node is not reachable right now.' : e.message)}</span>`); } $('go').disabled = false; };
+every(5000, async () => { const s = await api('/api/rpcstats'); if (!s) return; $('kp').innerHTML = kpis([['Calls answered', s.calls.toLocaleString()], ['Methods', s.methods.length], ['Newest block', (await yew.blockNumber()).toLocaleString()], ['API key', 'None needed']]); });
+</script></body></html>

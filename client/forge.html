@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forge · YEW</title><meta name="description" content="One ML-DSA-65 public key with no secret left. Sign for it and the bounty is yours.">
+<meta property="og:title" content="One lock. No key."><meta property="og:description" content="An ML-DSA-65 public key whose secret half is gone. Sign for it and the bounty is yours."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>.pk{margin-top:16px;padding:18px;font:400 11.5px/1.75 var(--mono);color:var(--lo);word-break:break-all;height:190px;overflow:auto;background:var(--void)}.pk:hover{color:var(--acc)}.pk .empty{word-break:normal}</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Forge</span><h1>One lock.<br><span class="g">No key.</span></h1><p>The node makes one key pair, prints the public half here and drops the secret half from memory. Nobody holds it, us included. Sign for it anyway and the bounty is yours.</p></section>
+<div class="kpis" id="st"></div>
+<h2 class="sec">The public key</h2><p class="sub" id="meta">ML-DSA-65, 1,952 bytes</p><div class="card pk" id="pub" tabindex="0" data-off="The key shows up here once a node answers."></div>
+<h2 class="sec">What counts</h2>
+<div class="three">
+ <div class="card"><span class="kick">One</span><b>Sign this line</b><p>The text <code class="hi">yew-forge-v1:</code> followed by your own yew1 address, as UTF-8. It has to check out against the key above under ML-DSA-65, with an empty context.</p></div>
+ <div class="card"><span class="kick">Two</span><b>Send it in</b><p>Use the form or post to <code class="hi">/api/forge</code>. The node runs the same check it uses on every block, at most once a second.</p></div>
+ <div class="card"><span class="kick">Three</span><b>Get paid</b><p>The first valid signature wins. The node pays the bounty to the address in the line you signed, and the signature stays on this page.</p></div>
+</div>
+<form class="card pn" id="f" style="margin-top:20px"><h3>Send a signature</h3>
+ <div class="f"><label class="lbl" for="ad">Your address</label><input id="ad" placeholder="yew1…" spellcheck="false" autocomplete="off"></div>
+ <div class="f"><label class="lbl" for="sg">Signature in hex, 6,618 characters</label><textarea id="sg" spellcheck="false"></textarea></div>
+ <div class="row"><button class="btn pri" id="go">Check it</button></div><div class="msg" id="out" role="status"></div></form>
+<h2 class="sec">From a script</h2><p class="sub">Read the key, try your idea, send the result.</p><pre class="code" id="sh"></pre>
+</main>
+<script src="/common.js"></script><script>
+shell('/forge');
+$('sh').textContent = `curl ${siteUrl()}/api/forge\ncurl -X POST ${siteUrl()}/api/forge \\\n  -H "content-type: application/json" \\\n  -d '{"address":"yew1…","sig":"<hex>"}'`;
+let F = null; const held = (t) => { const s = Math.max(0, Math.floor((Date.now() - t) / 1000)), d = Math.floor(s / 86400), p = (x) => String(x).padStart(2, '0'); return `${d ? d + 'd ' : ''}${p(Math.floor((s % 86400) / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`; };
+function draw() { if (F) $('st').innerHTML = kpis([['Bounty', num(F.bounty.tYEW) + ' tYEW'], ['Tries so far', F.attempts.toLocaleString()], ['Held for', F.winner ? 'ended' : held(F.created)], ['Status', F.winner ? 'Forged' : 'Holding', F.winner ? 'bad' : 'okc']]); }
+every(10000, async () => { const f = await api('/api/forge'); if (!f) return; F = f; if ($('pub').textContent !== f.pub) $('pub').textContent = f.pub; $('meta').textContent = `${f.alg}, ${f.pubBytes.toLocaleString()} bytes. The bounty sits in ${f.address}.`; draw(); }); setInterval(draw, 1000);
+$('f').onsubmit = async (e) => { e.preventDefault(); const address = $('ad').value.trim().toLowerCase(), sig = $('sg').value.trim().toLowerCase(), say = (t, c) => { $('out').className = 'msg ' + c; $('out').textContent = t; };
+  if (!/^yew1[0-9a-f]{40}$/.test(address)) return say('Enter your yew1 address, 44 characters.', 'bad'); if (!/^[0-9a-f]{6618}$/.test(sig)) return say(`An ML-DSA-65 signature is 6,618 hex characters. This one has ${sig.length.toLocaleString()}.`, 'bad');
+  let r; try { r = await (await fetch('/api/forge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address, sig }) })).json(); } catch { return say('The node is not reachable right now.', 'bad'); }
+  r.ok ? say('It checks out. The bounty is yours.', 'okc') : say(r.result || r.error, 'bad'); F = (await api('/api/forge').catch(() => null)) || F; draw(); };
+</script></body></html>

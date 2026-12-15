@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validators · YEW</title><meta name="description" content="The YEW testnet signing set is open. Stake 500 tYEW and sign blocks with an ML-DSA-65 key.">
+<meta property="og:title" content="Put your key in the rotation"><meta property="og:description" content="Stake 500 tYEW and sign blocks on the YEW testnet with an ML-DSA-65 key."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>.three pre.code{font-size:12.5px;padding:13px 14px}.who{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Validators</span><h1>Put your key<br><span class="g">in the rotation.</span></h1><p>Anyone can stake 500 tYEW and sign blocks. Use a <a class="l nb" href="/node">browser tab</a>, or run the script below on a machine that stays on.</p></section>
+<div class="kpis" id="econ"></div>
+<h2 class="sec">On your own machine</h2><p class="sub">You need Node.js 24 or newer, which has ML-DSA built in. The script has no other dependencies and is short enough to read first.</p>
+<div class="three">
+ <div class="card"><span class="kick">One</span><b>Get the script</b><p>A single file. Nothing to install.</p><pre class="code" id="curl"></pre></div>
+ <div class="card"><span class="kick">Two</span><b>Give it a name</b><p>It writes your key to <code>yew-validator.json</code>, claims the stake from the faucet and joins the set. Keep that file private.</p><pre class="code" id="start"></pre></div>
+ <div class="card"><span class="kick">Three</span><b>Leave it running</b><p>It works out each header's hash itself before signing. To leave, run it once more like this and the stake comes back.</p><pre class="code" id="exit"></pre></div>
+</div>
+<h2 class="sec">People in the set</h2><p class="sub" id="cs"></p>
+<div class="card tw" style="margin-top:16px"><table><thead><tr><th>Validator</th><th>Address</th><th class="num">Stake</th><th class="num">Proposed</th><th class="num">Signed</th><th class="num">Missed</th><th class="num">Earned</th></tr></thead><tbody id="comm" data-off="Validators show up here once a node answers."></tbody></table></div>
+<h2 class="sec">Genesis validators</h2><p class="sub">These four have been here since the first block. They fill in when a proposer misses its turn.</p>
+<div class="card tw" style="margin-top:16px"><table><thead><tr><th>Validator</th><th>Address</th><th class="num">Proposed</th><th class="num">Signed</th><th class="num">Earned</th></tr></thead><tbody id="core" data-off="The first four show up here once a node answers."></tbody></table></div>
+<h2 class="sec">What it pays</h2>
+<p class="sub" style="max-width:860px" id="pay">Each slot lasts four seconds. The proposer earns the block reward and the fees of every transaction it includes. Every other validator whose signature makes it into the block earns the attestation reward. Turns go round all the validators that are online. Missing yours is recorded in the table above. Rewards are in tYEW, the testnet coin.</p>
+</main>
+<script src="/common.js"></script><script>
+shell('/validators');
+const at = siteUrl(); $('curl').textContent = `curl -O ${at}/yew-node.js`; $('start').textContent = `${SITE.url ? '' : `YEW_RPC=${at} `}node yew-node.js "Your name"`; $('exit').textContent = `${SITE.url ? '' : `YEW_RPC=${at} `}node yew-node.js --exit`;
+const who = (v, lit) => `<td><span class="dot ${lit ? 'on' : ''}" style="display:inline-block;margin:0 9px 2px 0"></span><span class="who">${esc(v.name)}</span></td><td><a class="mu" href="/explorer/account/${esc(v.addr)}">${esc(short(v.addr, 10, 5))}</a></td>`;
+every(4000, async () => { const d = await api('/api/validators'); if (!d) return; const e = d.economics, c = d.community.slice().sort((a, b) => b.online - a.online || b.rewards - a.rewards);
+  $('econ').innerHTML = kpis([['Stake to join', e.stake + ' tYEW'], ['For a block', e.blockReward + ' tYEW and fees'], ['For a signature', e.attestReward + ' tYEW'], ['Online now', c.filter((v) => v.online).length + d.core.length]]); $('cs').textContent = c.length ? `${c.length} joined, ${c.filter((v) => v.online).length} online right now.` : '';
+  $('comm').innerHTML = c.length ? c.map((v) => `<tr>${who(v, v.online)}<td class="num">${num(v.stake)}</td><td class="num">${num(v.produced)}</td><td class="num">${num(v.attested)}</td><td class="num">${num(v.missed)}</td><td class="num hi">${num(v.rewards, 2)}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Nobody has joined yet. The first place is open.</td></tr>';
+  $('core').innerHTML = d.core.map((v) => `<tr>${who(v, true)}<td class="num">${num(v.produced)}</td><td class="num">${num(v.attested)}</td><td class="num hi">${num(v.rewards, 2)}</td></tr>`).join(''); });
+</script></body></html>

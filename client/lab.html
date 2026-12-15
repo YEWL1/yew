@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signature lab · YEW</title><meta name="description" content="Make an ML-DSA key in your browser, sign a sentence, then change one letter and watch the check fail.">
+<meta property="og:title" content="Sign it. Now break it."><meta property="og:description" content="Make an ML-DSA key in your browser, sign a sentence, change one letter and watch the check fail."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+.two{grid-template-columns:1fr 1.1fr}textarea{min-height:118px;font-size:15px;line-height:1.6}
+.ok,.no{display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px solid;border-radius:8px;margin-top:16px}.ok{border-color:var(--acc);background:rgba(0,200,5,.07)}.no{border-color:var(--bad);background:rgba(255,90,77,.07)}.ok b,.no b{font:500 21px var(--display);font-stretch:112%;white-space:nowrap}.ok span,.no span{font:400 12.5px/1.55 var(--mono);color:var(--mu)}
+#map{width:100%;display:block;image-rendering:pixelated;cursor:crosshair;border:1px solid var(--line);background:var(--void)}.sz{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 0;font:400 12.5px/1.6 var(--mono);color:var(--mu)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}.nums div{border:1px solid var(--line);padding:12px 13px}.nums b{display:block;font:400 15px var(--mono);margin-top:6px}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}.ok,.no{flex-direction:column;align-items:flex-start;gap:6px}}
+</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Signature lab</span><h1>Sign it.<br><span class="g">Now break it.</span></h1><p>Make a lattice key in this tab, sign a sentence, then change one letter. Everything runs on your device and nothing is sent.</p></section>
+<div class="two">
+ <div class="card pn"><h3>The message</h3><textarea id="m" spellcheck="false" aria-label="Message">Meet me under the yew at noon.</textarea>
+  <div id="v"></div>
+  <div class="row"><button class="btn pri" id="sign">Sign this message</button><button class="btn" id="fresh">New key</button><select id="alg" aria-label="Signature scheme" style="width:auto;flex:1 1 180px"><option value="ml_dsa44">ML-DSA-44, for payments</option><option value="ml_dsa65">ML-DSA-65, for blocks</option></select></div>
+  <div class="nums" id="t"></div>
+  <p class="sub" style="margin-top:18px">Type in the box and the check runs again after each letter, against the signature you already made. To get a valid one for the new text you need the secret key, and that never leaves this tab.</p></div>
+ <div class="card pn"><h3>The signature, one square per byte</h3><canvas id="map" aria-label="The signature drawn as a grid of bytes"></canvas><div class="sz"><span id="hov">Click a square to change that byte.</span><button class="btn" id="undo" hidden style="padding:7px 11px">Put it back</button></div>
+  <div class="lbl" style="margin-top:20px">Public key</div><div class="ad" id="pub"></div><div class="lbl" style="margin-top:14px">Signature</div><div class="ad" id="hexs"></div></div>
+</div>
+<div class="three">
+ <div class="card"><span class="kick">What you are looking at</span><b>A lattice signature</b><p>The pale squares at the top left are the size of a whole 64-byte Ed25519 signature. The rest is what ML-DSA needs. The extra size is the price of a problem that Shor's algorithm does not solve.</p></div>
+ <div class="card"><span class="kick">The code</span><b>The same one the wallet uses</b><p>The key, the signature and the check come from <a href="/vendor/pq.js">one 14 KB file</a>, built from the open-source noble library. It follows FIPS 204, so any other implementation can check the result.</p></div>
+ <div class="card"><span class="kick">Randomness</span><b>Sign twice, get two</b><p>Press sign again without changing the text. The signature comes out different and still checks out. Each one mixes in 32 fresh random bytes, as the standard recommends.</p></div>
+</div>
+</main>
+<script src="/common.js"></script><script type="module">
+import * as pq from '/vendor/pq.js'; import { hex, enc, random } from '/keys.js';
+shell('/lab');
+let alg, key, sig, orig, changed = -1, ms = {}; const clock = (name, f) => { const t = performance.now(), r = f(); ms[name] = performance.now() - t; return r; }, cv = $('map'), cx = cv.getContext('2d'), COLS = 55;
+function paint() { const rows = Math.ceil(sig.length / COLS); if (cv.height !== rows * 8) { cv.width = COLS * 8; cv.height = rows * 8; } cx.clearRect(0, 0, cv.width, cv.height);
+  sig.forEach((b, i) => { const l = 0.12 + (b / 255) * 0.88; cx.fillStyle = i === changed ? '#ff5a4d' : i < 64 ? `rgba(217,255,220,${0.35 + (b / 255) * 0.65})` : `rgba(0,200,5,${l.toFixed(2)})`; cx.fillRect((i % COLS) * 8, Math.floor(i / COLS) * 8, 7, 7); }); }
+function check() { const ok = clock('Check', () => { try { return alg.verify(key.publicKey, enc($('m').value), sig); } catch { return false; } }); $('v').className = ok ? 'ok' : 'no'; $('v').setAttribute('role', 'status');
+  $('v').innerHTML = ok ? '<b>It checks out</b><span>This key signed exactly these words.</span>' : `<b>It does not match</b><span>${changed >= 0 ? 'One byte of the signature is different, and that is enough.' : 'The words changed after they were signed.'}</span>`;
+  $('t').innerHTML = [['Make the key', ms.Key], ['Sign', ms.Sign], ['Check', ms.Check], ['Size', 0]].map(([k, v]) => `<div><span class="lbl">${k}</span><b>${v ? (v < 10 ? v.toFixed(1) : Math.round(v)) + ' ms' : sig.length.toLocaleString() + ' B'}</b></div>`).join(''); $('undo').hidden = changed < 0; $('hexs').textContent = hex(sig.slice(0, 40)) + '…'; paint(); }
+function sign() { sig = clock('Sign', () => alg.sign(key.secretKey, enc($('m').value), undefined, random())); orig = sig.slice(); changed = -1; check(); }
+function fresh() { alg = pq[$('alg').value]; key = clock('Key', () => alg.keygen(random())); $('pub').textContent = `${hex(key.publicKey.slice(0, 40))}… ${key.publicKey.length.toLocaleString()} bytes`; sign(); }
+const at = (e) => { const r = cv.getBoundingClientRect(), i = Math.floor(((e.clientY - r.top) / r.height) * (cv.height / 8)) * COLS + Math.floor(((e.clientX - r.left) / r.width) * COLS); return i >= 0 && i < sig.length ? i : -1; };
+cv.onclick = (e) => { const i = at(e); if (i < 0) return; sig = orig.slice(); sig[i] ^= 1; changed = i; check(); }; cv.onpointermove = (e) => { const i = at(e); $('hov').textContent = i < 0 ? 'Click a square to change that byte.' : `Byte ${(i + 1).toLocaleString()} of ${sig.length.toLocaleString()} is ${hex([sig[i]])}`; };
+$('undo').onclick = () => { sig = orig.slice(); changed = -1; check(); }; $('m').oninput = check; $('sign').onclick = sign; $('fresh').onclick = $('alg').onchange = fresh; fresh();
+</script></body></html>

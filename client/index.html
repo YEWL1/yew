@@ -1,0 +1,248 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YEW · a layer 1 built to outlive quantum computers</title>
+<meta name="description" content="YEW is a quantum-resistant layer 1 in development. Blocks, votes and transactions are signed with ML-DSA (NIST FIPS 204) and hashed with SHA3-256.">
+<meta property="og:title" content="YEW · a layer 1 built to outlive quantum computers"><meta property="og:description" content="Blocks, votes and transactions signed with ML-DSA (NIST FIPS 204), from the first block on."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+section{position:relative;padding:clamp(80px,10vw,140px) 0}
+.disp{text-wrap:balance;font:500 clamp(34px,5.2vw,78px)/1.04 var(--display);font-stretch:118%;letter-spacing:-.025em;color:var(--head)}
+.spread{display:flex;justify-content:space-between;align-items:baseline;gap:14px 20px;flex-wrap:wrap}.spread .disp{white-space:nowrap}
+.labels{display:flex;align-items:center;gap:14px;margin-bottom:18px}.labels span{font:400 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);white-space:nowrap}.labels i{flex:1;height:1px;background:var(--line)}
+.lead{max-width:620px;margin:34px auto 0;text-align:center;color:var(--mu);font-size:16px;line-height:1.7}.lead b{color:var(--ice);font-weight:400}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}.reveal.in{opacity:1;transform:none}
+.rowc{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+/* hero: one tree of light, one headline */
+#top{height:100vh;height:100svh;min-height:600px;padding:0;position:sticky;top:0;z-index:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+#tree{position:absolute;inset:0;width:100%;height:100%}
+#top:after{content:'';position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(0deg,var(--void) 45%,transparent);pointer-events:none}
+.hero-in{position:relative;z-index:1;text-align:center;padding:0 20px clamp(66px,9vh,96px)}
+.hero-in h1{font:500 clamp(42px,5.5vw,88px)/1 var(--display);font-stretch:118%;letter-spacing:-.035em;color:var(--head);text-shadow:0 0 40px var(--void),0 0 90px var(--void)}.hero-in h1 .g{text-shadow:none}
+.hero-in p{color:var(--mu);font-size:clamp(15px,1.3vw,18px);line-height:1.6;max-width:600px;margin:18px auto 24px;text-shadow:0 0 20px var(--void)}
+.cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:2;width:24px;height:24px;border:1px solid var(--line2);border-radius:5px;display:flex;align-items:center;justify-content:center;font:11px var(--mono);color:var(--mu)}
+.over{position:relative;z-index:1;background:var(--void)}
+/* exposure ledger */
+.ledger{margin-top:56px;padding:22px 26px}.ledger .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.ledger .yr{font:500 34px var(--display);font-stretch:112%}
+.cols{display:grid;grid-template-columns:1fr 1fr}.cols>div{padding:8px 26px 8px 0;min-width:0}.cols>div+div{border-left:1px solid var(--line);padding:8px 0 8px 26px}
+.lrow{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.lrow span:first-child{color:var(--mu)}.lrow span:last-child{font:400 12.5px var(--mono);transition:color .3s;text-align:right}
+.lrow span.open{color:var(--bad)}.lrow span.held{color:var(--ok)}
+.prim{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px}.prim>div{padding:18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.prim>div:nth-child(3n){border-right:0}.prim>div:nth-child(n+4){border-bottom:0}
+.prim b{font-size:16px}.prim .cap{letter-spacing:.06em}.prim .no{color:var(--bad)}.prim .yes{color:var(--ok)}
+/* live */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:56px}
+.stats div{background:var(--carbon);padding:20px 22px;min-width:0}.stats b{font:500 30px var(--display);font-stretch:110%;display:block;margin-top:8px;font-variant-numeric:tabular-nums}
+.feed{display:grid;grid-template-columns:1fr 410px;gap:20px;margin-top:20px}.chainviz{min-height:282px;overflow:hidden}.chainviz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.blk{display:grid;grid-template-columns:84px 1fr auto;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line);font:400 12.5px var(--mono);align-items:center}.blk:last-child{border:0}.blk:hover{background:var(--graphite)}.blk .h{color:var(--hi)}.blk .s{color:var(--dim);font-size:12px}.blk.new{animation:fl 1.4s}@keyframes fl{0%{background:rgba(0,200,5,.22)}}
+/* parts */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.dc{padding:24px;min-height:230px;display:flex;flex-direction:column;transition:border-color .3s,background .3s}.dc:hover{border-color:var(--line2);background:var(--graphite)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:24px}.when{color:var(--mu)}.when.now{color:var(--hi);border-color:rgba(0,200,5,.45)}.when:empty{display:none}
+.dc h4{font:500 25px/1.12 var(--display);font-stretch:110%;margin-top:18px}.dc p{color:var(--mu);font-size:14.5px;line-height:1.65;margin:12px 0 22px}.dc .rep{font:400 12px var(--mono);color:var(--dim);border-top:1px solid var(--line);padding-top:14px;margin-top:auto}.dc .rep a{color:var(--hi)}
+/* sizes */
+.sheet{background:var(--carbon);border:1px solid var(--line);border-radius:24px;padding:clamp(28px,4vw,56px) clamp(18px,4vw,56px);margin:0 max(12px,1vw)}
+.bars{max-width:980px;margin:50px auto 0}.bar{display:grid;grid-template-columns:260px 1fr 90px;gap:18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}.bar i{font-style:normal;color:var(--dim)}
+.bar .t{height:22px;width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);background:#48564c}.bar .t.pq{background:linear-gradient(90deg,var(--lo),var(--acc) 60%,var(--hi))}.bar .n{font:400 13px var(--mono);text-align:right}
+/* compare */
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px}.cmp>div{padding:26px;border-right:1px solid var(--line)}.cmp>div:last-child{border-right:0}.cmp>div:first-child{background:var(--graphite)}
+.cmp h4{font:500 clamp(34px,3.6vw,50px)/1 var(--display);font-stretch:112%;margin:12px 0 18px}.cmp .q{border-top:1px solid var(--line);padding:13px 0}.cmp .q span{display:block;margin-bottom:5px}.cmp .q b{font-weight:400;font-size:15px}.cmp>div:not(:first-child) h4{color:var(--dim)}
+/* validators */
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}.val{padding:22px;transition:border-color .3s,box-shadow .3s}.val .nm{font:500 22px var(--display);font-stretch:112%}.val .ad{margin-top:6px;color:var(--dim)}.val .pr{font:500 34px var(--display);font-stretch:112%;margin:20px 0 6px;font-variant-numeric:tabular-nums}.val.on{border-color:var(--acc);box-shadow:0 0 40px rgba(0,200,5,.18)}
+/* roadmap */
+.tline{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:56px;position:relative;padding-top:30px}.tline:before{content:'';position:absolute;top:4px;left:0;right:0;height:1px;background:var(--line2)}
+.tline>div{position:relative}.tline>div:before{content:'';position:absolute;top:-30px;left:0;width:8px;height:8px;background:var(--iron)}.tline>div.done:before{background:var(--acc);box-shadow:0 0 12px var(--acc)}.tline .ph{display:flex;justify-content:space-between;margin-bottom:10px}.tline p{font-size:14px;color:var(--mu);line-height:1.65}.tline a,.faq a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--lo);text-underline-offset:3px}
+/* questions */
+.faq{margin-top:56px;border-top:1px solid var(--line)}.faq>div{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;padding:26px 0;border-bottom:1px solid var(--line)}.faq h5{font:500 19px/1.35 var(--display);font-stretch:108%}.faq p{color:var(--mu);font-size:15px;line-height:1.7}
+/* close */
+.close{min-height:680px;display:flex;align-items:center;overflow:hidden}#rings{position:absolute;inset:0;width:100%;height:100%}.close .wrap{position:relative;text-align:center;width:100%}.close h2{font:500 clamp(40px,6.4vw,90px)/1 var(--display);font-stretch:118%;letter-spacing:-.025em;margin:14px 0 28px;text-shadow:0 0 50px var(--void)}
+.ca{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line2);background:var(--void);color:var(--ice);padding:11px 14px;border-radius:8px;cursor:pointer;font:400 12px var(--mono);max-width:100%}.ca code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1000px){.cards{grid-template-columns:1fr 1fr}.feed{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats div:last-child{grid-column:span 2}.vals{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.cols>div{padding:8px 0}.cols>div+div{border-left:0;border-top:1px solid var(--line);margin-top:18px;padding:18px 0 0}.bar{grid-template-columns:1fr 74px;gap:8px 14px}.bar .t{grid-row:2;grid-column:1/-1}.cmp{grid-template-columns:1fr}.cmp>div{border-right:0;border-bottom:1px solid var(--line)}
+  .tline{grid-template-columns:1fr;padding:0 0 0 24px}.tline:before{top:0;bottom:0;right:auto;left:3px;width:1px;height:auto}.tline>div:before{top:4px;left:-24px}.faq>div{grid-template-columns:1fr;gap:10px}.spread .disp{white-space:normal}}
+@media(max-width:620px){.cards,.prim{grid-template-columns:1fr}.dc{min-height:0}.prim>div{border-right:0;border-bottom:1px solid var(--line)!important}.prim>div:last-child{border-bottom:0!important}.prim>div{min-height:76px}.ledger{padding:18px 16px}.stats b{font-size:24px}.stats div{padding:16px}.val{padding:16px}.val .pr{font-size:26px}.labels{gap:8px}.labels span{letter-spacing:.1em}.blk{grid-template-columns:74px 1fr;padding:12px 14px}.blk>.s:last-child{display:none}}
+</style></head><body>
+<main>
+<section id="top"><canvas id="tree" aria-hidden="true"></canvas>
+  <div class="hero-in"><h1>Built to outlive <span class="g">quantum.</span></h1><p data-net="A layer 1 where every block, vote and transaction is signed with lattice cryptography. Make a key, send a payment or run a validator from a browser tab.">A layer 1 that signs with lattices instead of elliptic curves. Make a key, break a signature and scan your old address, all in this browser tab. The testnet comes next.</p><div class="rowc"><a class="btn pri" href="/wallet">Open a wallet</a><a class="btn" href="/lab">Break a signature</a></div></div>
+  <a class="cue" href="#exposed" aria-label="Scroll to the first section">↓</a></section>
+
+<div class="over">
+<section id="exposed"><div class="wrap">
+  <div class="labels reveal"><span>what</span><i></i><span>a public key</span><i></i><span>gives away</span></div>
+  <div class="spread reveal"><span class="disp">Seen once.</span><span class="disp">Open forever.</span></div>
+  <p class="lead reveal">Most wallets sign with elliptic curves, and the first transaction they send publishes their public key for good. Shor's algorithm turns that public key back into the private one on a large enough quantum computer. <b>NIST's plan stops allowing these signatures after 2035.</b> Chains take years to move, so the keys have to change first.</p>
+  <div class="card ledger reveal"><div class="top"><span class="cap" id="phase">today</span><span class="yr" id="yr">2026</span></div>
+    <div class="cols"><div><div class="cap" style="margin-bottom:8px">A wallet that signs with a curve</div><div id="colA"></div></div><div><div class="cap" style="margin-bottom:8px">A yew1 wallet</div><div id="colB"></div></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap"><span class="cap" style="letter-spacing:.05em">Scenario: a large quantum computer arrives in 2035</span><button class="btn" id="replay">Play again</button></div></div>
+  <div class="prim card reveal">
+    <div><b>Bitcoin</b><span class="cap no">ECDSA and Schnorr, secp256k1</span></div><div><b>Ethereum</b><span class="cap no">ECDSA, secp256k1</span></div><div><b>Robinhood Chain</b><span class="cap no">ECDSA, secp256k1</span></div>
+    <div><b>YEW blocks and votes</b><span class="cap yes">ML-DSA-65, NIST level 3</span></div><div><b>YEW transactions</b><span class="cap yes">ML-DSA-44, NIST level 2</span></div><div><b>YEW hashing</b><span class="cap yes">SHA3-256</span></div>
+  </div>
+</div></section>
+
+<section id="live"><div class="wrap">
+  <div class="labels reveal"><span>one block</span><i></i><span>start to</span><i></i><span>finish</span></div>
+  <div class="spread reveal"><span class="disp">Four seconds.</span><span class="disp">Four signatures.</span></div>
+  <p class="lead reveal">One validator proposes, the others check its work and sign the same header. A block joins the chain when those signatures verify. <b data-net="The numbers below come straight from the node.">The numbers below fill in when the testnet starts.</b></p>
+  <div class="stats reveal"><div><span class="cap">Block height</span><b id="s_h" data-off="–"></b></div><div><span class="cap">Signatures checked</span><b class="g" id="s_sig" data-off="–"></b></div><div><span class="cap">Transactions</span><b id="s_tx" data-off="–"></b></div><div><span class="cap">Accounts</span><b id="s_ac" data-off="–"></b></div><div><span class="cap">Slot time</span><b>4.0 s</b></div></div>
+  <div class="feed reveal"><div class="card chainviz"><canvas id="cv" aria-hidden="true"></canvas></div><div class="card" id="blocks" data-off="New blocks are listed here as a node makes them."></div></div>
+</div></section>
+
+<section id="parts"><div class="wrap">
+  <div class="labels reveal"><span>what</span><i></i><span>you can</span><i></i><span>do here</span></div>
+  <div class="spread reveal"><span class="disp">One key.</span><span class="disp">Nine places to use it.</span></div>
+  <div class="cards">
+    <div class="dc card"><div class="dh"><span class="cap">Wallet</span><span class="tag when now" data-net="">Keys work today</span></div><h4>Keys that stay home</h4><p>Your browser makes the key and signs with it. Only the public key and the signature ever leave the page.</p><div class="rep"><a href="/wallet">Make a wallet</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">Launchpad</span><span class="tag when" data-net="">With the testnet</span></div><h4>Launch in a minute</h4><p>Tokens on a bonding curve, priced in tYEW. Tech launches prove they control a public GitHub repo first.</p><div class="rep"><a href="/launchpad">Launch a token</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">DEX</span><span class="tag when" data-net="">With the testnet</span></div><h4>Swap inside the block</h4><p>A constant-product pool for tYEW and tUSD. Add liquidity and earn the 0.3% fee on every swap.</p><div class="rep"><a href="/dex">Trade</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">Vaults</span><span class="tag when" data-net="">With the testnet</span></div><h4>Money that needs a quorum</h4><p>Shared accounts for two to seven people. Nothing moves until enough of them sign the same payment.</p><div class="rep"><a href="/vault">Open a vault</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">Validators</span><span class="tag when" data-net="">With the testnet</span></div><h4>A node in a tab</h4><p>Stake, press start, and this browser signs blocks for as long as the tab is open. There is a script for servers too.</p><div class="rep"><a href="/node">Start validating</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">Lifeboat</span><span class="tag when" data-net="">With the testnet</span></div><h4>Link your old wallet</h4><p>One message, signed by your Robinhood Chain wallet and by your new key, ties the two together on chain.</p><div class="rep"><a href="/lifeboat">Take a seat</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">Scanner</span><span class="tag when now" data-net="">Works today</span></div><h4>Is your key showing?</h4><p>Paste an address from Bitcoin, Ethereum, Robinhood Chain or Solana and see whether its public key is already out.</p><div class="rep"><a href="/scan">Scan an address</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">Forge</span><span class="tag when" data-net="">With the testnet</span></div><h4>A lock with no key</h4><p>One public key whose secret was thrown away when it was made. Sign for it anyway and the bounty is yours.</p><div class="rep"><a href="/forge">Try to forge it</a></div></div>
+    <div class="dc card"><div class="dh"><span class="cap">Build</span><span class="tag when now" data-net="">SDK works today</span></div><h4>An open RPC</h4><p>JSON-RPC 2.0 from any origin with no API key, and a small SDK that signs locally. Try calls from the page.</p><div class="rep"><a href="/rpc">Read the methods</a></div></div>
+  </div>
+</div></section>
+
+<section id="sizes" style="padding:0"><div class="sheet">
+  <div class="labels reveal"><span>what</span><i></i><span>it</span><i></i><span>costs</span></div>
+  <h2 class="disp reveal" style="text-align:center">What strength weighs.</h2>
+  <p class="lead reveal">A lattice signature takes about forty times the room of an elliptic-curve one. A chain sized for 64-byte signatures feels that when it switches. This one was sized for it from the first block.</p>
+  <div class="bars reveal">
+    <div class="bar"><span>Ed25519 <i>Solana</i></span><div class="t" data-w="64"></div><span class="n">64 B</span></div>
+    <div class="bar"><span>ECDSA <i>Bitcoin, Ethereum</i></span><div class="t" data-w="65"></div><span class="n">65 B</span></div>
+    <div class="bar"><span>ML-DSA-44 <i>YEW transactions</i></span><div class="t pq" data-w="2420"></div><span class="n">2,420 B</span></div>
+    <div class="bar"><span>ML-DSA-65 <i>YEW blocks and votes</i></span><div class="t pq" data-w="3309"></div><span class="n">3,309 B</span></div>
+    <p class="cap" style="margin-top:18px;line-height:1.7;letter-spacing:.03em;text-transform:none">Sizes from FIPS 204 and RFC 8032. The ECDSA figure is the 65-byte form used by Ethereum; Bitcoin's is up to 72 bytes.</p>
+  </div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+  <div class="labels reveal"><span>three</span><i></i><span>ledgers</span><i></i><span>one question</span></div>
+  <div class="spread reveal"><span class="disp">Who else</span><span class="disp">could sign for you?</span></div>
+  <div class="cmp card reveal">
+    <div><span class="cap">YEW</span><h4>Nobody we know of</h4><div class="q"><span class="cap">Transactions</span><b>ML-DSA-44</b></div><div class="q"><span class="cap">Blocks and votes</span><b>ML-DSA-65</b></div><div class="q"><span class="cap">Known quantum attack</span><b>None on ML-DSA</b></div><div class="q"><span class="cap">To get ready</span><b>Nothing, it starts this way</b></div></div>
+    <div><span class="cap">Bitcoin</span><h4>A quantum computer</h4><div class="q"><span class="cap">Transactions</span><b>ECDSA and Schnorr</b></div><div class="q"><span class="cap">Blocks</span><b>Proof of work, SHA-256</b></div><div class="q"><span class="cap">Known quantum attack</span><b>Shor's algorithm on any exposed key</b></div><div class="q"><span class="cap">To get ready</span><b>A soft fork, still a draft</b></div></div>
+    <div><span class="cap">Ethereum</span><h4>A quantum computer</h4><div class="q"><span class="cap">Transactions</span><b>ECDSA</b></div><div class="q"><span class="cap">Blocks and votes</span><b>BLS signatures on BLS12-381</b></div><div class="q"><span class="cap">Known quantum attack</span><b>Shor's algorithm on both</b></div><div class="q"><span class="cap">To get ready</span><b>Upgrades, aimed at 2027</b></div></div>
+  </div>
+  <p class="cap reveal" style="margin-top:18px;line-height:1.7;letter-spacing:.03em;text-transform:none">Upgrade status on 14 December 2026, from <a class="mu" href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki" target="_blank" rel="noopener">BIP 360</a> and <a class="mu" href="https://ethereum.org/roadmap/security/quantum-resistance/" target="_blank" rel="noopener">ethereum.org</a>.</p>
+</div></section>
+
+<section id="validators"><div class="wrap">
+  <div class="labels reveal"><span>the</span><i></i><span>signing</span><i></i><span>set</span></div>
+  <div class="spread reveal"><span class="disp">Four to begin.</span><span class="disp">Room for yours.</span></div>
+  <p class="lead reveal"><span data-net="These are the genesis validators. The lit one is proposing now. Stake 500 tYEW and your key joins the same rotation.">The testnet begins with four validators that take turns proposing. After that, a stake of 500 tYEW puts your key in the same rotation.</span></p>
+  <div class="vals reveal" id="vals"></div>
+  <div class="rowc reveal" style="margin-top:40px"><a class="btn pri" href="/node">Validate in this browser</a><a class="btn" href="/validators">See the whole set</a></div>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <div class="labels reveal"><span>testnet</span><i></i><span>to</span><i></i><span>mainnet</span></div>
+  <div class="spread reveal"><span class="disp">Where this is.</span><span class="disp">Where it goes.</span></div>
+  <div class="tline reveal">
+    <div class="up"><div class="ph cap"><span>One</span><span class="st">In progress</span></div><p><strong>The chain.</strong> Lattice-signed blocks and transactions, an explorer, a browser wallet and a faucet.</p></div>
+    <div class="up"><div class="ph cap"><span>Two</span><span class="st">In progress</span></div><p><strong>Open validation.</strong> Anyone can stake and sign from a <a href="/node">browser tab</a> or a server.</p></div>
+    <div class="up"><div class="ph cap"><span>Three</span><span class="st">In progress</span></div><p><strong>Things to use.</strong> <a href="/launchpad">Launchpad</a>, <a href="/dex">DEX</a>, <a href="/vault">vaults</a>, <a href="/lifeboat">Lifeboat</a> and a public <a href="/rpc">RPC</a>.</p></div>
+    <div><div class="ph cap"><span>Four</span><span>Next</span></div><p><strong>$YEW.</strong> The token on Robinhood Chain that carries the project to mainnet.</p></div>
+    <div><div class="ph cap"><span>Five</span><span>Later</span></div><p><strong>Mainnet.</strong> $YEW moves one to one into the native coin through <a href="/migrate">migration</a>.</p></div>
+  </div>
+</div></section>
+
+<section id="questions"><div class="wrap">
+  <div class="labels reveal"><span>asked</span><i></i><span>a</span><i></i><span>lot</span></div>
+  <div class="spread reveal"><span class="disp">Plain answers.</span></div>
+  <div class="faq">
+    <div class="reveal"><h5>What makes a signature quantum-resistant?</h5><p>ML-DSA rests on lattice problems. Shor's algorithm breaks elliptic curves, and nobody knows a quantum algorithm that does the same to these lattices. NIST picked ML-DSA as its main signature standard and published it as FIPS 204 in August 2024.</p></div>
+    <div class="reveal"><h5>Can I see the signatures?</h5><p>The <a href="/lab">lab</a> draws one for you, a square for every byte. <span data-net="The">Once the testnet runs, the</span> <a href="/explorer">explorer</a> prints the proposer's signature and every attestation of a block in full, 3,309 bytes each.</p></div>
+    <div class="reveal"><h5>Who holds my key?</h5><p>You do. It is derived from a 32-byte seed that your browser makes and keeps. Save the seed from the wallet page: without it, nobody can bring the wallet back.</p></div>
+    <div class="reveal"><h5>What is the difference between tYEW and $YEW?</h5><p>tYEW is the testnet coin. It pays fees, stakes validators and trades in the apps, and the faucet gives it out. $YEW is the project's token on Robinhood Chain.</p></div>
+    <div class="reveal"><h5>Could Bitcoin or Ethereum just upgrade?</h5><p>They can, and people are working on it. It takes a fork, room for much larger signatures, and every holder moving coins to a new kind of address in time. Coins behind a key that is already public stay exposed until they move.</p></div>
+    <div class="reveal"><h5>What can I build today?</h5><p>Anything that makes, signs or checks lattice signatures: <a href="/docs">yew.js</a> does it in a page or in Node. <span data-net="The">Once the testnet runs, the</span> <a href="/rpc">RPC</a> takes JSON over HTTP from any origin, and a complete signed payment is a few lines of JavaScript.</p></div>
+  </div>
+</div></section>
+
+<section class="close"><canvas id="rings" aria-hidden="true"></canvas><div class="wrap">
+  <div class="cap" id="fH">It takes one click</div><h2>Plant your key now.</h2>
+  <div class="rowc"><a class="btn pri" href="/wallet">Open a wallet</a><a class="btn" href="/docs">Read the docs</a></div><div style="margin-top:18px" id="ca"></div>
+</div></section>
+</div>
+</main>
+
+<script src="/common.js"></script>
+<script>
+const nav = shell('/', [['/#exposed', 'Why'], ['/#live', 'Live'], ['/#parts', 'Apps'], ['/#compare', 'Compare'], ['/#roadmap', 'Roadmap'], ['/explorer', 'Explorer'], ['/launchpad', 'Launchpad'], ['/dex', 'DEX']]);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (SITE.token) { $('ca').innerHTML = `<button class="ca" title="Copy the contract address"><span class="cap">${TICKER}</span><code>${esc(SITE.token)}</code></button>`; $('ca').firstChild.onclick = () => copy(SITE.token); }
+
+// sections fade in once, and the bars grow when they are first seen
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add('in'); e.target.querySelectorAll('.t').forEach((t) => (t.style.width = Math.max(1.2, (+t.dataset.w / 3309) * 100) + '%')); }), { threshold: 0.1 }); document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+const secs = ['exposed', 'live', 'parts', 'compare', 'roadmap'];
+addEventListener('scroll', () => { let cur = ''; for (const s of secs) if ($(s).getBoundingClientRect().top <= innerHeight * 0.35) cur = s; nav.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '/#' + cur)); $('top').style.opacity = Math.max(0, 1 - scrollY / (innerHeight * 0.9)); }, { passive: true });
+
+// ---------- the hero: a hash tree made of light ----------
+// Seven generations of two-way splits, the shape a block uses to commit to its transactions. When a block lands, a pulse starts
+// at the leaves and runs down the branches into the root.
+let pulse = 9; const landed = () => { pulse = -0.12; };
+(function tree() {
+  const cv = $('tree'), gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false }); if (!gl) return;
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), GEN = 7, data = [];
+  const put = (x, y, z, t, s) => data.push(x, y, z, t, s);
+  function limb(p, d, len, g) { // p = start, d = direction, g = generation
+    const q = [p[0] + d[0] * len, p[1] + d[1] * len, p[2] + d[2] * len], fat = 0.034 * Math.pow(0.66, g), n = Math.round(1900 * len * Math.pow(0.82, g) * (g < 3 ? 2.1 - g * 0.4 : 1) + 22), bend = (rnd() - 0.5) * 0.1 * len;
+    for (let i = 0; i < n; i++) { const s = i / n + rnd() / n, r = fat * Math.sqrt(rnd()) * (1.15 - s * 0.4), a = rnd() * 6.283, sag = Math.sin(s * 3.1416) * bend;
+      put(p[0] + (q[0] - p[0]) * s + Math.cos(a) * r + sag, p[1] + (q[1] - p[1]) * s + Math.sin(a * 1.7) * r * 0.5, p[2] + (q[2] - p[2]) * s + Math.sin(a) * r - sag, (g + s) / (GEN + 1), rnd()); }
+    if (g === GEN) { for (let i = 0; i < 7; i++) put(q[0] + (rnd() - 0.5) * 0.07, q[1] + (rnd() - 0.5) * 0.07, q[2] + (rnd() - 0.5) * 0.07, 1, 0.7 + rnd() * 0.3); return; }
+    const turn = g * 2.4 + rnd() * 0.5, open = 0.46 + g * 0.045; // the golden angle keeps the crown round
+    for (const side of [1, -1]) { const a = turn + (side > 0 ? 0 : Math.PI) + (rnd() - 0.5) * 0.5, o = open * (0.85 + rnd() * 0.3); let v = [d[0] + Math.cos(a) * o * 1.15, d[1] * 0.92 + 0.05, d[2] + Math.sin(a) * o]; const m = Math.hypot(...v); limb(q, v.map((x) => x / m), len * (0.74 + rnd() * 0.1), g + 1); }
+  }
+  limb([0, -1.2, 0], [0, 1, 0], 0.62, 0);
+  let top = 0, wide = 0; for (let i = 0; i < data.length; i += 5) { top = Math.max(top, data[i + 1]); wide = Math.max(wide, Math.hypot(data[i], data[i + 2])); }
+  for (let i = 0; i < 700; i++) put((rnd() - 0.5) * 6.4, -1 + rnd() * 2.6, (rnd() - 0.5) * 2.4, -1, rnd() * 0.5); // dust in the air
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec3 p;attribute vec2 a;uniform float time,pulse,px,base,spread;uniform vec2 fit;varying float v;varying float f;
+    void main(){float tree=step(0.,a.x),w=time*mix(.03,.13,tree),c=cos(w),s=sin(w);vec3 q=p;q.xz*=1.+spread*tree*smoothstep(-1.1,.7,p.y);q.y+=(1.-tree)*sin(time*.2+a.y*40.)*.08;q.x+=sin(time*.6+p.y*2.2+a.y*4.)*.012*max(a.x,0.);q.y+=sin(time*.45+p.x*3.)*.007*max(a.x,0.);
+    vec3 r=vec3(q.x*c-q.z*s,q.y,q.x*s+q.z*c);float d=3.4-r.z;gl_Position=vec4(r.x*fit.x/d,base+(r.y+1.2)*fit.y/d,0.,1.);
+    float front=(1.-a.x)-pulse;float hit=tree*exp(-front*front*55.);v=mix(.2+a.y*.8,.4+a.y*.45+a.x*.06,tree)+hit*.85;f=clamp(1.5-d*.28,.25,1.);gl_PointSize=px*(1.2+a.y*1.5+hit*1.5+tree*.7*(1.-a.x))*3.1/d;}`));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying float v;varying float f;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;vec3 lo=vec3(.01,.3,.05),mid=vec3(0.,.8,.03),hi=vec3(.78,1.,.8);vec3 c=mix(lo,mid,clamp(v*1.4,0.,1.));c=mix(c,hi,clamp((v-.8)*.75,0.,1.));gl_FragColor=vec4(c,(1.-d*2.)*clamp(v*f*1.45,0.,1.));}`));
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  for (const [name, size, off] of [['p', 3, 0], ['a', 2, 12]]) { const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 20, off); }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); const U = (n) => gl.getUniformLocation(pr, n), u = { time: U('time'), pulse: U('pulse'), px: U('px'), fit: U('fit'), base: U('base'), spread: U('spread') };
+  const size = () => { const dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.offsetWidth * dpr; cv.height = cv.offsetHeight * dpr; gl.viewport(0, 0, cv.width, cv.height); // the trunk stands on the headline and the crown reaches the header, whatever the screen
+    const h = cv.offsetHeight, ground = 1 - 2 * (document.querySelector('.hero-in h1').offsetTop + document.querySelector('.hero-in').offsetTop + 6) / h, sky = 1 - 2 * 84 / h, k = cv.offsetHeight / cv.offsetWidth;
+    const spread = Math.min(0.62, Math.max(0, (1 / k - 0.9) * 0.8)), near = 3.4 - 0.5 * wide * (1 + spread), fy = Math.min((sky - ground) * near / (top + 1.2), 0.97 * 2.9 / wide / (1 + spread) / k); gl.uniform2f(u.fit, fy * k, fy); gl.uniform1f(u.base, ground); gl.uniform1f(u.spread, spread); gl.uniform1f(u.px, dpr * Math.min(1.5, Math.max(0.85, fy * h / 1700))); }; size(); addEventListener('resize', size); document.fonts.ready.then(size);
+  let last = 0; (function draw(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (scrollY < innerHeight || still) { pulse += dt * 0.62; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(u.time, still ? 3 : now / 1000 + 3); gl.uniform1f(u.pulse, pulse); gl.drawArrays(gl.POINTS, 0, data.length / 5); } if (!still) requestAnimationFrame(draw); })(0);
+})();
+
+// ---------- the exposure ledger ----------
+const LABELS = ['Public key', 'Signature', 'Private key', 'Coins'], cells = (vals, cls) => vals.map((v, i) => `<div class="lrow"><span>${LABELS[i]}</span><span class="${cls && i ? cls : ''}">${v}</span></div>`).join('');
+let timer; function play() { clearInterval(timer); let yr = 2026; $('yr').textContent = yr; $('phase').textContent = 'today'; $('colA').innerHTML = cells(['on chain since the first send', 'ECDSA, 65 bytes', 'secret', 'yours']); $('colB').innerHTML = cells(['on chain since the first send', 'ML-DSA-44, 2,420 bytes', 'secret', 'yours']);
+  timer = setInterval(() => { if (++yr < 2035) { $('yr').textContent = yr; $('phase').textContent = 'the key stays public'; return; } clearInterval(timer); $('yr').textContent = 2035; $('phase').textContent = 'the machine arrives';
+    $('colA').innerHTML = cells(['on chain since the first send', 'anyone with the machine can make one', 'worked out from the public key', 'anyone can move them'], 'open'); $('colB').innerHTML = cells(['on chain since the first send', 'still needs the private key', 'secret, no known quantum attack', 'yours'], 'held'); }, 380); }
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { play(); o.disconnect(); } }, { threshold: 0.4 }).observe(document.querySelector('.ledger')); $('replay').onclick = play;
+
+// ---------- the chain as it runs: one square lights up per signature ----------
+const cv = $('cv'), cx = cv.getContext('2d'); let chain = [];
+(function drawChain() { const r = cv.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const d = Math.min(2, devicePixelRatio || 1), W = (cv.width = cv.clientWidth * d), H = (cv.height = cv.clientHeight * d), bw = 132 * d, gap = 30 * d, y = H / 2 - 62 * d, now = performance.now();
+  chain.forEach((b, i) => { const k = chain.length - 1 - i, age = Math.min(1, (now - b.at) / 700), x = W - 30 * d - bw - k * (bw + gap) + (1 - age) * 80 * d; if (x < -bw) return;
+    if (i > 0) { cx.strokeStyle = 'rgba(0,200,5,.5)'; cx.lineWidth = d; cx.beginPath(); cx.moveTo(x - gap, y + 54 * d); cx.lineTo(x, y + 54 * d); cx.stroke(); }
+    cx.globalAlpha = age; cx.fillStyle = k ? 'rgba(0,200,5,.035)' : 'rgba(0,200,5,.13)'; cx.strokeStyle = k ? 'rgba(0,200,5,.32)' : '#8dff93'; cx.lineWidth = d; cx.beginPath(); cx.rect(x, y, bw, 108 * d); cx.fill(); cx.stroke();
+    cx.fillStyle = '#ecf4ee'; cx.font = `500 ${15 * d}px Archivo`; cx.fillText('#' + b.height.toLocaleString(), x + 14 * d, y + 29 * d); cx.fillStyle = '#a3b3a8'; cx.font = `${11.5 * d}px Geist Mono`; cx.fillText(b.hash.slice(0, 10) + '…', x + 14 * d, y + 52 * d); cx.fillText(String(b.proposerName).slice(0, 14), x + 14 * d, y + 71 * d);
+    for (let s = 0; s < Math.min(7, b.sigs); s++) { cx.fillStyle = now - b.at > 250 + s * 180 ? '#3fe046' : 'rgba(255,255,255,.14)'; cx.fillRect(x + 14 * d + s * 15 * d, y + 85 * d, 9 * d, 9 * d); }
+    cx.globalAlpha = 1; });
+  if (!chain.length) for (let k = 0; k * (bw + gap) < W; k++) { const x = W - 30 * d - bw - k * (bw + gap); cx.setLineDash([4 * d, 5 * d]); cx.strokeStyle = 'rgba(0,200,5,.28)'; cx.lineWidth = d; cx.strokeRect(x, y, bw, 108 * d); cx.beginPath(); cx.moveTo(x - gap, y + 54 * d); cx.lineTo(x, y + 54 * d); cx.stroke(); cx.setLineDash([]); cx.fillStyle = 'rgba(255,255,255,.1)'; for (let s = 0; s < 4; s++) cx.fillRect(x + 14 * d + s * 15 * d, y + 85 * d, 9 * d, 9 * d); }
+  cx.fillStyle = '#7d8f82'; cx.font = `${11.5 * d}px Geist Mono`; cx.fillText(chain.length ? 'One green square, one ML-DSA-65 signature' : 'Each block needs its four signatures before it counts', 18 * d, H - 18 * d); } requestAnimationFrame(drawChain); })();
+
+// ---------- live data ----------
+const row = (b, fresh) => `<a href="/explorer/block/${b.height}" class="blk ${fresh ? 'new' : ''}"><span class="h">#${b.height.toLocaleString()}</span><span>${short(b.hash, 12, 6)}<br><span class="s">${esc(b.proposerName)}, ${b.txCount} tx, ${b.sigs} signatures</span></span><span class="s">${ago(b.time)}</span></a>`;
+let feed = []; const paint = (fresh) => { if (feed.length) $('blocks').innerHTML = feed.slice(0, 5).map((b, i) => row(b, fresh && !i)).join(''); };
+api('/api/blocks?n=8').then((bs) => { feed = bs || []; paint(); chain = feed.slice().reverse().map((b) => ({ ...b, at: -1e4 })); }).catch(() => {});
+every(4000, async () => { const s = await api('/api/stats'); listen(); document.querySelectorAll('.tline .up').forEach((e) => { e.classList.add('done'); e.querySelector('.st').textContent = 'Live'; }); $('s_h').textContent = s.height.toLocaleString(); $('fH').textContent = 'Testnet block ' + $('s_h').textContent; $('s_sig').textContent = s.sigsVerified.toLocaleString(); $('s_tx').textContent = s.totalTx.toLocaleString(); $('s_ac').textContent = s.accounts.toLocaleString();
+  const cur = s.height % s.validators.length; $('vals').innerHTML = s.validators.slice(0, 4).map((v, i) => `<div class="card val ${i === cur ? 'on' : ''}"><div class="nm">${esc(v.name)}</div><div class="ad">${short(v.addr, 10, 6)}</div><div class="pr">${v.produced.toLocaleString()}</div><div class="cap">blocks proposed</div></div>`).join(''); });
+// new blocks are pushed by the node. The stream opens once a node has answered and reopens after a restart.
+let live = null; function listen() { if (live) return; live = new EventSource('/api/live'); live.onerror = () => { live.close(); live = null; }; live.onmessage = (m) => { const b = JSON.parse(m.data); feed = [b, ...feed.filter((x) => x.height !== b.height)].slice(0, 8); paint(true); chain = chain.filter((x) => x.height !== b.height).concat({ ...b, at: performance.now() }).slice(-12); landed(); }; }
+
+// ---------- the close: growth rings ----------
+(function rings() { const c = $('rings'), x = c.getContext('2d'), N = 22, wob = Array.from({ length: 5 }, (_, i) => [2 + i, Math.random() * 6.28, 0.016 / (i + 1)]);
+  (function draw(now) { const r = c.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const W = (c.width = c.offsetWidth), H = (c.height = c.offsetHeight), gap = Math.max(W, H) / 2 / N * 1.15, off = still ? 0 : (now / 5200) % 1; x.lineWidth = 1.3;
+      for (let i = 0; i < N; i++) { const R = (i + off) * gap; if (R < 4) continue; x.strokeStyle = `rgba(0,200,5,${(0.5 * Math.min(1, R / 260) * (1 - (i + off) / N)).toFixed(3)})`; x.beginPath(); for (let a = 0; a <= 6.3; a += 0.05) { let k = 1; for (const [f, p, amp] of wob) k += Math.sin(a * f + p + i * 0.07) * amp; x[a ? 'lineTo' : 'moveTo'](W / 2 + Math.cos(a) * R * k * 1.15, H / 2 + Math.sin(a) * R * k * 0.82); } x.stroke(); } }
+    if (!still) setTimeout(() => requestAnimationFrame(draw), 40); })(0); })();
+</script></body></html>

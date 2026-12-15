@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migration · YEW</title><meta name="description" content="How $YEW on Robinhood Chain becomes the native coin when YEW mainnet starts. Migration is not open yet.">
+<meta property="og:title" content="From $YEW to the native coin"><meta property="og:description" content="How $YEW on Robinhood Chain becomes the native coin when mainnet starts."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;max-width:900px;margin:44px auto 0}.flow .card{padding:26px}.flow b{display:block;font:500 clamp(26px,3.4vw,40px)/1.1 var(--display);font-stretch:114%;margin:8px 0 6px}.flow i{font:500 24px var(--display);font-style:normal;color:var(--acc)}
+.note{max-width:900px;margin:18px auto 0;padding:20px 22px;border:1px solid var(--acc);background:rgba(0,200,5,.06);border-radius:8px;font-size:15.5px;line-height:1.65;text-align:center}.val{margin-top:14px;padding:12px 14px;border:1px solid var(--line);background:var(--void);font:400 12.5px/1.7 var(--mono);overflow-wrap:anywhere}
+@media(max-width:700px){.flow{grid-template-columns:1fr;text-align:center}.flow i{transform:rotate(90deg)}}
+</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Migration</span><h1>From $YEW<br><span class="g">to the native coin.</span></h1><p>$YEW lives on Robinhood Chain. When YEW mainnet starts, each one becomes one native coin on a chain that signs with lattice keys.</p></section>
+<div class="flow"><div class="card"><span class="lbl">Robinhood Chain</span><b>1 $YEW</b><span class="ad">held by a secp256k1 key</span></div><i aria-hidden="true">→</i><div class="card"><span class="lbl">yew-1, mainnet</span><b class="g">1 YEW</b><span class="ad">held by an ML-DSA-44 key</span></div></div>
+<p class="note"><b>Migration is not open yet.</b> It opens with mainnet. Until then this page never asks you to send anything, so treat any wallet address you are given for it as a scam.</p>
+<div class="two">
+ <div class="card pn"><h3>Get your address ready</h3><p class="sub">Your native coins will need a yew1 address. The wallet here works today, and the seed you back up now is the one you will use then.</p><div id="mine"></div><div class="row"><a class="btn pri" href="/wallet" id="wl">Make a YEW wallet</a></div></div>
+ <div class="card pn"><h3>See what you hold</h3><p class="sub">Connect a Robinhood Chain wallet to read its $YEW balance. The page only reads: it cannot move or approve anything.</p><div class="row"><button class="btn" id="cx">Connect a wallet</button></div><div class="msg" id="m" role="status"></div></div>
+</div>
+<h2 class="sec">How it will go</h2>
+<div class="three">
+ <div class="card"><span class="kick">One</span><b>Mainnet gets a date</b><p>The date and the final rules go on this page first, before migration opens.</p></div>
+ <div class="card"><span class="kick">Two</span><b>You name a yew1 address</b><p>Your Robinhood Chain wallet says which lattice key should own your native coins.</p></div>
+ <div class="card"><span class="kick">Three</span><b>The first block carries it</b><p>Balances are written into the first block of yew-1, one for one, where anyone can add them up.</p></div>
+</div>
+</main>
+<script src="/common.js"></script><script type="module">
+import { wallet } from '/keys.js'; import { found, connect, balanceOf } from '/evm-wallet.js';
+shell('/migrate');
+const W = wallet(); if (W) { $('mine').innerHTML = `<div class="val">${W.addr}</div>`; $('wl').textContent = 'Back up its seed'; }
+const say = (t, c = '') => { $('m').className = 'msg ' + c; $('m').textContent = t; };
+if (!SITE.token) { $('cx').hidden = true; say('The $YEW contract address is not out yet. This turns on when it is.'); } else if (!found()) { $('cx').hidden = true; say('No wallet found in this browser.'); }
+$('cx').onclick = async () => { say('Waiting for your wallet…'); try { const a = await connect(); say('Reading Robinhood Chain…'); say(`${short(a, 8, 4)} holds ${num(await balanceOf(SITE.token, a), 2)} $YEW.`, 'okc'); } catch (e) { say(e.message, 'bad'); } };
+</script></body></html>

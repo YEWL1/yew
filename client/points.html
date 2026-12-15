@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Points · YEW</title><meta name="description" content="Signing blocks, sending payments and reporting bugs on the YEW testnet earn points, counted in public.">
+<meta property="og:title" content="Use the testnet. Leave a record."><meta property="og:description" content="Signing blocks, sending payments and reporting bugs earn points, counted in public."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>.three ul{list-style:none;margin:14px 0}.three li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--mu)}.three li b{display:inline;margin:0;font:400 14px var(--mono);color:var(--hi);white-space:nowrap}
+.look{display:flex;gap:10px;max-width:720px;margin-top:18px}.tot{font:500 30px var(--display);font-stretch:112%;color:var(--head)}@media(max-width:560px){.look{flex-direction:column}}</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Points, season zero</span><h1>Use the testnet.<br><span class="g">Leave a record.</span></h1><p>Signing blocks, sending payments and reporting bugs all earn points. The whole count is public, on this page, and moves with every block.</p></section>
+<div class="three" style="margin-top:38px">
+ <div class="card"><span class="kick">Validators</span><b>Sign blocks</b><ul><li>Signature that makes the block<b>+1</b></li><li>Block proposed<b>+4</b></li><li>Turn missed<b>−4</b></li></ul><p><a href="/node">Validate in this browser</a></p></div>
+ <div class="card"><span class="kick">Everyone</span><b>Send payments</b><ul><li>Payment to someone else<b>+2</b></li><li>Counted per day<b>25 at most</b></li><li>Faucet claim, hourly<b>+5</b></li></ul><p><a href="/wallet">Open the wallet</a></p></div>
+ <div class="card"><span class="kick">Builders</span><b>Find what is broken</b><ul><li>Confirmed bug<b>bonus</b></li><li>Tool built on the node<b>bonus</b></li><li>Hole in signing or consensus<b>most</b></li></ul><p id="report"><a href="/rpc">See the node's methods</a></p></div>
+</div>
+<h2 class="sec">Find yours</h2><p class="sub">Paste a wallet or validator address.</p>
+<form class="look" id="lf"><input id="q" placeholder="yew1…" spellcheck="false" autocomplete="off" aria-label="Address"><button class="btn pri">Look up</button></form><div id="me" class="msg" role="status"></div>
+<h2 class="sec">The board</h2><p class="sub" id="sum"></p>
+<div class="card tw" style="margin-top:16px"><table><thead><tr><th>#</th><th>Who</th><th class="num">Blocks</th><th class="num">Payments</th><th class="num">Faucet</th><th class="num">Bonus</th><th class="num">Total</th></tr></thead><tbody id="lb" data-off="Points show up here once a node answers."></tbody></table></div>
+<div class="card pn" style="margin-top:20px;max-width:860px"><h3>What they are for</h3><p class="sub">Points may count toward the mainnet genesis allocation. No amount, rate or formula has been set, and none is promised here. Farming (many wallets run by one person, payments to yourself, scripted loops) can be taken off the board. If the rules change during the season, the change is posted on this page.</p></div>
+</main>
+<script src="/common.js"></script><script>
+shell('/points'); if (SITE.github) $('report').innerHTML = `<a href="${SITE.github}/issues" target="_blank" rel="noopener">Report it on GitHub</a>`;
+every(8000, async () => { const d = await api('/api/points'); if (!d) return; $('sum').textContent = `${d.participants.toLocaleString()} on the board. ${d.season}.`;
+  $('lb').innerHTML = d.top.length ? d.top.map((x) => `<tr><td class="dim">${x.rank}</td><td>${x.name ? `<span class="hi">${esc(x.name)}</span> ` : ''}<a class="mu" href="/explorer/account/${esc(x.addr)}">${esc(short(x.addr, 10, 5))}</a></td><td class="num">${num(x.validatorPts)}</td><td class="num">${num(x.txPts)}</td><td class="num">${num(x.faucetPts)}</td><td class="num">${num(x.bonus)}</td><td class="num hi">${num(x.total)}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Nobody yet. A faucet claim is enough to be first on the board.</td></tr>'; });
+$('lf').onsubmit = async (e) => { e.preventDefault(); const a = $('q').value.trim().toLowerCase(), box = $('me'); if (!/^yew1[0-9a-f]{40}$/.test(a)) return (box.textContent = 'An address starts with yew1 and is 44 characters long.'); let x; try { x = await api('/api/points/' + a); } catch {} if (!x) return (box.textContent = 'The node is not reachable right now.');
+  box.innerHTML = `<span class="tot">${num(x.total)} points</span><br>${x.rank ? `Place ${x.rank} of ${num(x.of)}.` : 'Not on the board yet.'} Blocks ${num(x.validatorPts)}, payments ${num(x.txPts)}, faucet ${num(x.faucetPts)}, bonus ${num(x.bonus)}.`; };
+</script></body></html>

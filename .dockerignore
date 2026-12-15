@@ -1,0 +1,9 @@
+.git
+.github
+_studio
+brand
+scripts
+test
+node_modules
+.env
+*.md

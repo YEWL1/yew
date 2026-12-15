@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run a node · YEW</title><meta name="description" content="Validate the YEW testnet from a browser tab. It makes an ML-DSA-65 key, stakes test coins and signs each block.">
+<meta property="og:title" content="Press start. Sign blocks."><meta property="og:description" content="Validate the YEW testnet from a browser tab with an ML-DSA-65 key made on your device."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+.two{grid-template-columns:1fr 1.15fr}.st{display:flex;align-items:center;gap:12px;font:500 28px var(--display);font-stretch:114%;color:var(--head)}.st .dot{width:11px;height:11px}.rig.on{border-color:var(--acc);box-shadow:0 0 80px rgba(0,200,5,.1)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}.nums div{border:1px solid var(--line);padding:13px 14px;min-width:0}.nums b{display:block;font:500 22px var(--display);font-stretch:110%;margin-top:7px;font-variant-numeric:tabular-nums}
+#log{height:206px;overflow:auto;margin-top:20px;padding:13px 15px;border:1px solid var(--line);background:var(--void);font:400 12.5px/1.8 var(--mono);color:var(--mu)}tr.me td{background:rgba(0,200,5,.08)}
+.who{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.nums{grid-template-columns:1fr 1fr}.who{max-width:120px}}
+</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Run a node</span><h1>Press start.<br><span class="g">Sign blocks.</span></h1><p>This tab becomes a validator. It makes its own <span class="nb">ML-DSA-65</span> key, stakes 500 tYEW from the faucet and signs every block header for as long as it stays open.</p></section>
+<div class="two">
+ <div class="card pn rig" id="rig"><div class="st"><span class="dot" id="lamp"></span><span id="stt">Not running</span></div>
+  <form id="setup" class="f"><label class="lbl" for="nm">Name on the board</label><input id="nm" maxlength="24" placeholder="Night Shift" autocomplete="off"><button class="btn pri full" id="go">Start validating</button></form>
+  <div id="run" hidden><div class="ad" id="ad" style="margin-top:12px"></div><div class="nums"><div><span class="lbl">Signed</span><b id="c1">0</b></div><div><span class="lbl">Proposed</span><b id="c2">0</b></div><div><span class="lbl">Earned</span><b id="c3">0</b></div><div><span class="lbl">Place</span><b id="c4">…</b></div></div>
+   <div class="row"><button class="btn" id="pause">Pause</button><button class="btn" id="exit">Leave and unstake</button><a class="btn" id="share" target="_blank" rel="noopener">Post it</a></div></div>
+  <div id="log" role="log" aria-label="Validator log">Waiting for you to press start.</div>
+  <p class="sub" style="margin-top:16px;font-size:14px">The key stays in this browser. Before it signs, the tab works out each header's hash itself and refuses if the node sent a different one. Closing the tab takes you out of the rotation after about 20 seconds, and you can come back with the same key.</p></div>
+ <div class="card"><h3 style="padding:22px 16px 4px;font-size:19px">The board</h3><p class="ad" id="cnt" style="padding:0 16px 8px"></p><div class="tw"><table><thead><tr><th>#</th><th>Validator</th><th class="num">Signed</th><th class="num">Proposed</th><th class="num">Earned</th></tr></thead><tbody id="lb" data-off="Validators show up here once a node answers."></tbody></table></div></div>
+</div>
+<p class="sub txt" style="text-align:center;margin-top:34px">Got a computer that stays on? <a href="/validators">Run the script version</a> instead.</p>
+</main>
+<script src="/common.js"></script><script type="module">
+import { validator, savedValidator, forgetValidator, post, canon, sha3, CHAIN } from '/keys.js';
+shell('/node');
+let K = null, on = false, signed = 0, proposed = 0, last = '', place = 0; const lines = [], nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = (text, cls = '') => { lines.unshift(`<div class="${cls}"><span class="dim">${new Date().toTimeString().slice(0, 8)}</span> ${esc(text)}</div>`); lines.length = Math.min(lines.length, 40); $('log').innerHTML = lines.join(''); };
+const state = (text, lit) => { $('stt').textContent = text; $('lamp').classList.toggle('on', lit); $('rig').classList.toggle('on', lit); };
+const back = savedValidator(); if (back) { $('nm').value = back.name; $('nm').disabled = true; $('go').textContent = 'Carry on as ' + back.name; }
+const claim = (kind) => K.sign(canon({ chain: CHAIN, kind, name: K.name, pub: K.pub }));
+$('setup').onsubmit = async (e) => { e.preventDefault(); const name = $('nm').value.trim(); if (!/^[A-Za-z0-9 ._-]{2,24}$/.test(name)) return toast('Use 2 to 24 letters, digits, spaces, dots or dashes'); $('go').disabled = true; log('Making an ML-DSA-65 key…'); await nap(30); K = validator(name);
+  const join = () => post('/api/validator/register', { name: K.name, pub: K.pub, browser: true, sig: claim('register-validator') }); let r = await join(); if (!r.ok && /need/.test(r.error || '')) { log('Getting the stake from the faucet…'); await post('/api/faucet', { address: K.addr }); r = await join(); }
+  if (!r.ok) { log(r.error || 'The node said no', 'bad'); $('go').disabled = false; return; } log(r.already ? 'Back in the set as ' + K.name : 'Staked 500 tYEW. You are in the set.', 'okc'); $('setup').hidden = true; $('run').hidden = false; $('ad').textContent = K.addr; on = true; state('Validating', true); sign(); board().catch(() => {}); };
+$('pause').onclick = () => { on = !on; $('pause').textContent = on ? 'Pause' : 'Carry on'; state(on ? 'Validating' : 'Paused', on); log(on ? 'Signing again' : 'Paused. You leave the rotation in about 20 seconds.'); if (on) sign(); };
+let sure = 0; $('exit').onclick = async () => { if (Date.now() - sure > 6000) { sure = Date.now(); $('exit').textContent = 'Click again to leave'; setTimeout(() => ($('exit').textContent = 'Leave and unstake'), 6000); return; } on = false; const r = await post('/api/validator/exit', { name: K.name, pub: K.pub, sig: claim('exit-validator') });
+  if (!r.ok) { log(r.error || 'The node said no', 'bad'); return state('Paused', false); } log(`Left the set. ${num(r.returned)} tYEW came back.`, 'okc'); forgetValidator(); setTimeout(() => location.reload(), 1600); };
+async function sign() { while (on) { try { const p = await api('/api/pending');
+      if (p && p.hash && p.hash !== last) { last = p.hash; if (p.chain !== CHAIN || sha3(canon(p.header)) !== p.hash) log(`Block ${p.height}: the hash does not match the header, so I did not sign it`, 'bad');
+        else { const t = performance.now(), sig = K.sign(p.hash), ms = Math.round(performance.now() - t), a = await post('/api/attest', { addr: K.addr, hash: p.hash, sig }); if (a.ok) { signed++; if (a.proposer) proposed++; $('c1').textContent = num(signed); $('c2').textContent = num(proposed); log(`Block ${p.height}: ${a.proposer ? 'proposed and signed' : 'signed'} in ${ms} ms`, a.proposer ? 'hi' : ''); } else if (a.status !== 409) log(`Block ${p.height}: ${a.error}`); } } } catch { log('The node did not answer. Trying again.'); await nap(2000); } await nap(450); } }
+async function board() { const d = await api('/api/validators'); if (!d) return; const all = d.community.slice().sort((a, b) => b.rewards - a.rewards || b.attested - a.attested), mine = K ? all.findIndex((v) => v.addr === K.addr) : -1, some = (n, w) => `${n} ${w}`;
+  $('cnt').textContent = `${some(all.length, all.length === 1 ? 'validator' : 'validators')}, ${some(all.filter((v) => v.online).length, 'online')}, ${some(all.filter((v) => v.browser).length, 'in a browser')}`;
+  $('lb').innerHTML = all.length ? all.slice(0, 25).map((v, i) => `<tr class="${i === mine ? 'me' : ''}"><td class="dim">${i + 1}</td><td><span class="dot ${v.online ? 'on' : ''}" style="display:inline-block;margin:0 9px 2px 0"></span><span class="who">${esc(v.name)}</span> <span class="tag">${v.browser ? 'browser' : 'server'}</span></td><td class="num">${num(v.attested)}</td><td class="num">${num(v.produced)}</td><td class="num hi">${num(v.rewards, 2)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nobody has joined yet. The first place is open.</td></tr>';
+  if (mine >= 0) { place = mine + 1; $('c3').textContent = num(all[mine].rewards, 2); $('c4').textContent = place; $('share').href = shareUrl(`A tab in my browser is validating a quantum-resistant chain. ${signed} blocks signed so far, place ${place} on the board.\n\n${siteUrl()}/node`); } }
+every(4000, board); addEventListener('beforeunload', (e) => { if (on) e.preventDefault(); });
+</script></body></html>

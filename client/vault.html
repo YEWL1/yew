@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vaults · YEW</title><meta name="description" content="Shared accounts on the YEW testnet. A payment leaves only after enough signers approve it with ML-DSA-44.">
+<meta property="og:title" content="Nothing moves until enough sign"><meta property="og:description" content="Shared accounts for two to seven people. Each approval is an ML-DSA-44 signature over the exact payment."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+.lay{display:grid;grid-template-columns:400px 1fr;gap:20px;margin-top:20px;align-items:start}.lay>*{min-width:0}.list{display:grid;gap:16px}
+.vc{padding:26px}.vh{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.vh h2{font-size:26px;overflow-wrap:anywhere}.bal{font:500 clamp(30px,4vw,42px)/1.1 var(--display);font-stretch:112%;margin:20px 0 14px;font-variant-numeric:tabular-nums}.bal small{font-size:.46em;color:var(--mu)}
+.who{display:flex;gap:8px;flex-wrap:wrap}.who span{border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:400 12px var(--mono);color:var(--mu)}.who .me{border-color:var(--acc);color:var(--ice)}
+.vc form{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.vc form input{flex:1 1 130px;min-width:0;width:auto}.vc form .to{flex:3 1 240px}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding:16px 0}.pay:first-of-type{margin-top:22px}.pay:last-child{padding-bottom:0}.pay>div{min-width:0}.pay b{font:400 14px var(--mono)}.need{display:flex;gap:4px;margin-top:9px;align-items:center;font:400 12px var(--mono);color:var(--dim)}.need i{width:22px;height:5px;background:var(--iron)}.need i.y{background:var(--acc)}.need span{margin-left:6px}
+@media(max-width:980px){.lay{grid-template-columns:1fr}}@media(max-width:520px){.vc{padding:20px 18px}.pay{align-items:flex-start;flex-direction:column;gap:10px}}
+</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Vaults</span><h1>Nothing moves<br><span class="g">until enough sign.</span></h1><p>A vault is a shared account for two to seven people. You pick how many signatures a payment needs. Each one is an <span class="nb">ML-DSA-44</span> signature over that exact recipient and amount.</p></section>
+<div class="kpis" id="kp"></div>
+<div class="lay">
+ <div class="stack">
+  <form class="card pn" id="mk"><h3>New vault</h3>
+   <div class="lbl">Signer one, you</div><div class="ad" id="me"></div>
+   <div class="f"><label class="lbl" for="vn">Name</label><input id="vn" placeholder="Garden fund" maxlength="32" autocomplete="off"></div>
+   <div class="f"><label class="lbl" for="vs">Other signers, one address per line</label><textarea id="vs" placeholder="yew1…&#10;yew1…" spellcheck="false"></textarea></div>
+   <div class="f"><label class="lbl" for="vt">Signatures a payment needs</label><select id="vt"></select></div>
+   <button class="btn pri full" id="mkb">Sign and create</button><div class="msg" id="msg" role="status"></div></form>
+  <div class="card pn txt"><h3>How it holds</h3><p class="sub">The vault's address is a SHA3-256 hash of its signers and the number it needs, so no single key owns it. Anyone can pay in with a normal transfer. The payment goes out as soon as the last signature it needs arrives.</p></div>
+ </div>
+ <div class="list" id="vl" data-off="Vaults you sign for show up here once a node answers."></div>
+</div>
+</main>
+<script src="/common.js"></script><script type="module">
+import { wallet, post, transfer, canon, random, hex, CHAIN, ADDR } from '/keys.js';
+shell('/vault');
+const W = wallet(); let mine = [], drawn = ''; const say = (t, c = '') => { $('msg').className = 'msg ' + c; $('msg').textContent = t; };
+$('me').textContent = W ? W.addr : 'No wallet in this browser yet.'; if (!W) $('mkb').textContent = 'Make a wallet first';
+const signers = () => [...new Set([W && W.addr, ...$('vs').value.trim().toLowerCase().split(/[\s,]+/)].filter(Boolean))].sort();
+function options() { const n = Math.min(7, Math.max(2, signers().length)), cur = +$('vt').value || 2; $('vt').innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i + 1}" ${i + 1 === Math.min(cur, n) ? 'selected' : ''}>${i + 1} of ${n}</option>`).join(''); } $('vs').oninput = options; options();
+$('mk').onsubmit = async (e) => { e.preventDefault(); if (!W) return (location.href = '/wallet'); const s = signers(), threshold = +$('vt').value, name = $('vn').value.trim() || 'Vault', salt = hex(random(8)), bad = s.find((x) => !ADDR.test(x));
+  if (bad) return say(`"${bad.slice(0, 20)}" is not a yew1 address.`, 'bad'); if (s.length < 2) return say('Add at least one more signer.', 'bad'); if (s.length > 7) return say('A vault can have seven signers at most.', 'bad'); say('Signing in your browser…');
+  const r = await post('/api/vault/create', { name, signers: s, threshold, salt, from: W.addr, pub: W.pub, sig: W.sign(canon({ chain: CHAIN, kind: 'vault-create', name, salt, signers: s, threshold })) });
+  if (r.error) return say(r.error, 'bad'); say(`Created. ${threshold} of ${s.length} signatures move its money.`, 'okc'); $('vn').value = $('vs').value = ''; options(); load(); };
+
+// an approval signs the payment itself: this vault, this number, this recipient, this amount
+const approval = (v, p) => W.sign(canon({ amount: p.amount, chain: CHAIN, kind: 'vault-approve', pid: p.id, to: p.to, vault: v.addr }));
+const done = (r, ok) => { toast(r.error || ok); load(); };
+$('vl').addEventListener('submit', async (e) => { e.preventDefault(); const f = e.target, v = mine.find((x) => x.addr === f.dataset.v), amount = +f.elements.amount.value.replace(/,/g, ''); if (!(amount > 0)) return toast('Enter an amount');
+  if (f.dataset.do === 'in') { const a = await api('/api/account/' + W.addr).catch(() => null); if (!a) return toast('The node is not reachable right now'); const r = await transfer(W, v.addr, amount, a.nonce); if (!r.error) f.reset(); return done(r, 'Signed. It arrives with the next block.'); }
+  const to = f.elements.to.value.trim().toLowerCase(), memo = f.elements.memo.value.trim().slice(0, 80), p = { id: v.proposals.length, to, amount }; if (!ADDR.test(to)) return toast('The recipient is not a yew1 address');
+  const r = await post('/api/vault/propose', { vault: v.addr, pid: p.id, to, amount, memo, from: W.addr, pub: W.pub, sig: W.sign(canon({ amount, chain: CHAIN, kind: 'vault-propose', memo, pid: p.id, to, vault: v.addr })), asig: approval(v, p) }); if (!r.error) f.reset(); done(r, r.proposal && r.proposal.status === 'executed' ? 'Signed and paid' : 'Proposed, with your signature on it'); });
+$('vl').addEventListener('click', async (e) => { const c = e.target.closest('[data-copy]'); if (c) return copy(c.dataset.copy); const b = e.target.closest('[data-approve]'); if (!b) return; const v = mine.find((x) => x.addr === b.dataset.v), p = v.proposals.find((x) => x.id === +b.dataset.approve); b.disabled = true;
+  const r = await post('/api/vault/approve', { vault: v.addr, pid: p.id, from: W.addr, pub: W.pub, sig: approval(v, p) }); done(r, r.proposal && r.proposal.status === 'executed' ? 'That was the last one it needed. Paid.' : 'Your signature is in'); });
+
+const pay = (v, p) => { const paid = p.status === 'executed', signed = p.approvals.some((a) => a.by === W.addr); return `<div class="pay"><div><b>${num(p.amount)} tYEW to ${esc(short(p.to, 10, 4))}</b>${p.memo ? `<div class="ad">${esc(p.memo)}</div>` : ''}<div class="need">${Array.from({ length: v.threshold }, (_, i) => `<i class="${i < p.approvals.length ? 'y' : ''}"></i>`).join('')}<span>${p.approvals.length} of ${v.threshold} signed</span></div></div>${paid ? '<span class="tag">Paid</span>' : signed ? '<span class="dim mono" style="font-size:12.5px">Waiting for others</span>' : `<button class="btn pri" data-approve="${+p.id}" data-v="${esc(v.addr)}">Sign this payment</button>`}</div>`; };
+const card = (v) => `<div class="card vc"><div class="vh"><div><h2>${esc(v.name)}</h2><div class="ad">${esc(v.addr)}</div></div><button class="btn" data-copy="${esc(v.addr)}">Copy</button></div>
+  <div class="bal">${num(v.balance)} <small>tYEW</small></div><div class="who"><span class="me">${v.threshold} of ${v.signers.length} must sign</span>${v.signers.map((s) => `<span>${s === W.addr ? 'you' : esc(short(s, 8, 4))}</span>`).join('')}</div>
+  <form data-do="in" data-v="${esc(v.addr)}"><input name="amount" placeholder="tYEW to pay in" inputmode="decimal" autocomplete="off" aria-label="Amount to pay in"><button class="btn">Pay in</button></form>
+  <form data-do="out" data-v="${esc(v.addr)}"><input class="to" name="to" placeholder="Pay to yew1…" spellcheck="false" autocomplete="off" aria-label="Recipient"><input name="amount" placeholder="tYEW" inputmode="decimal" autocomplete="off" aria-label="Amount"><input name="memo" placeholder="What for" maxlength="80" autocomplete="off" aria-label="Memo"><button class="btn pri">Propose</button></form>
+  ${v.proposals.slice().reverse().slice(0, 6).map((p) => pay(v, p)).join('')}</div>`;
+async function load() { const [all, own] = await Promise.all([api('/api/vaults'), W ? api('/api/vaults?member=' + W.addr) : null]); if (!all) return; $('kp').innerHTML = kpis([['Vaults', num(all.count)], ['Held in them', num(all.held, 0) + ' tYEW'], ['Payments made', num(all.executed)], ['Signed with', 'ML-DSA-44']]);
+  mine = own ? own.vaults : []; const key = JSON.stringify(mine); if (key === drawn && $('vl').children.length) return; if ($('vl').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // never redraw under someone's typing
+  const typed = [...$('vl').querySelectorAll('input')].map((i) => [i.form.dataset.v, i.form.dataset.do, i.name, i.value]).filter((x) => x[3]); drawn = key;
+  $('vl').innerHTML = mine.length ? mine.map(card).join('') : `<div class="card empty">${W ? 'No vault has you as a signer yet. Make one here, or ask someone to add your address.' : 'Vaults you sign for show up here. First <a class="l" href="/wallet">make a wallet</a>.'}</div>`;
+  for (const [v, d, n, t] of typed) { const f = [...$('vl').querySelectorAll('form')].find((x) => x.dataset.v === v && x.dataset.do === d); if (f) f.elements[n].value = t; } }
+every(5000, load);
+</script></body></html>

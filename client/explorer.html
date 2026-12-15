@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorer · YEW</title><meta name="description" content="Blocks, transactions and accounts on the YEW testnet, with every ML-DSA signature printed in full.">
+<meta property="og:title" content="YEW explorer"><meta property="og:description" content="Blocks, transactions and accounts, with every ML-DSA signature printed in full."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+body.deep .hero{display:none}.search{display:flex;gap:10px;max-width:860px;margin:32px auto 0}body.deep .search{margin-top:6px}
+.two h3{padding:20px 12px 8px;font-size:18px}.two .card{padding:0 6px 6px}
+.det{margin-top:28px;padding:clamp(20px,3vw,36px)}.det h1{font-size:clamp(28px,3.6vw,44px);line-height:1.1}.det h2{font-size:20px;margin:34px 0 4px}.det .tw{margin:0 -12px}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:13px 22px;margin-top:24px;font:400 13.5px/1.6 var(--mono)}.kv dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-top:3px}.kv dd{overflow-wrap:anywhere;min-width:0}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 7px;font:400 13px var(--mono)}.sh button{background:none;border:0;color:var(--hi);font:inherit;cursor:pointer}
+.sig{font:400 11.5px/1.6 var(--mono);color:var(--dim);word-break:break-all;height:92px;overflow:auto;background:var(--void);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+.who{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){.kv{grid-template-columns:1fr;gap:3px}.kv dd{margin-bottom:12px}.search{flex-direction:column}}
+</style></head><body>
+<main class="wrap">
+<section class="hero"><span class="kick">Explorer</span><h1>Check the chain<br><span class="g">for yourself.</span></h1><p>Search any block, transaction or account. Recent blocks print every signature in full, so you can copy one and verify it anywhere.</p></section>
+<form class="search" id="sf" role="search"><input id="q" placeholder="Block number, hash or yew1… address" spellcheck="false" autocomplete="off" aria-label="Search the chain"><button class="btn pri">Search</button></form>
+<div id="view"></div>
+</main>
+<script src="/common.js"></script>
+<script>
+shell('/explorer');
+const V = $('view'), seen = new Map(); let timer, turn = 0;
+// a finished block never changes, so each one is fetched once
+const getBlock = async (k) => { if (seen.has(String(k))) return seen.get(String(k)); const b = await api('/api/block/' + encodeURIComponent(k)); if (b) seen.set(String(b.height), b).set(b.hash, b); return b; };
+const acct = (a, n = 8) => `<a href="/explorer/account/${esc(a)}">${esc(short(a, n, 4))}</a>`, link = (t, n = 8) => `<a class="l" href="/explorer/tx/${esc(t.hash)}">${esc(short(t.hash, n, 4))}</a>`;
+const list = (rows) => `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const miss = (title, text) => { V.innerHTML = `<div class="card det"><h1>${title}</h1><p class="sub" style="margin-top:12px">${text}</p></div>`; };
+
+$('sf').onsubmit = (e) => { e.preventDefault(); const q = $('q').value.trim().toLowerCase().replace(/^0x|^#/, ''); if (q) go(/^yew1/.test(q) ? '/explorer/account/' + encodeURIComponent(q) : /^\d{1,12}$/.test(q) ? '/explorer/block/' + q : '/explorer/find/' + encodeURIComponent(q)); };
+function go(p) { history.pushState(0, '', p); route(); } addEventListener('popstate', route);
+document.addEventListener('click', (e) => { const c = e.target.closest('[data-copy]'); if (c) return copy(c.parentNode.nextElementSibling.textContent); const a = e.target.closest('a[href^="/explorer"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(a.getAttribute('href')); });
+
+async function route() { clearInterval(timer); const me = ++turn, [, what, raw = ''] = location.pathname.split('/').filter(Boolean), k = decodeURIComponent(raw); document.body.classList.toggle('deep', !!what); scrollTo({ top: 0, behavior: 'instant' });
+  try { if (what === 'block') return block(await getBlock(k), k); if (what === 'tx') return tx(await api('/api/tx/' + encodeURIComponent(k))); if (what === 'account') return account(k);
+    if (what === 'find') { const b = await getBlock(k); if (b) return block(b); const t = await api('/api/tx/' + encodeURIComponent(k)); return t ? tx(t) : miss('Nothing matches', 'No block or transaction has that hash. Account addresses start with yew1.'); }
+    const run = () => home(me).catch(() => { if (me === turn && !V.querySelector('.kpis')) V.innerHTML = '<div class="card empty" style="margin-top:38px">Blocks, transactions and accounts show up here once a node answers.</div>'; }); V.innerHTML = '<div class="empty">Reading the chain…</div>'; await run(); timer = setInterval(run, 4000);
+  } catch (e) { miss('The node did not answer', esc(e.message) + '. Try again in a moment.'); } }
+
+async function home(me) { const [s, bs] = await Promise.all([api('/api/stats'), api('/api/blocks?n=15')]); if (!s || !bs) return miss('No node is answering', 'The explorer fills in as soon as one does.');
+  const full = await Promise.all(bs.slice(0, 8).filter((b) => b.txCount).map((b) => getBlock(b.height))), txs = full.filter(Boolean).flatMap((b) => b.txList).slice(0, 15); if (me !== turn) return;
+  V.innerHTML = `<div class="kpis">${kpis([['Block height', s.height.toLocaleString()], ['Signatures checked', s.sigsVerified.toLocaleString(), 'g'], ['Transactions', s.totalTx.toLocaleString()], ['Waiting for a block', s.mempool.toLocaleString()]])}</div>
+  <div class="two" style="margin-top:20px"><div class="card"><h3>Latest blocks</h3><div class="tw"><table><thead><tr><th>Block</th><th>Proposed by</th><th class="num">Txs</th><th class="num">Sigs</th><th class="num">Age</th></tr></thead><tbody>${bs.map((b) => `<tr><td><a class="l" href="/explorer/block/${b.height}">#${b.height.toLocaleString()}</a></td><td><div class="who">${esc(b.proposerName)}</div></td><td class="num">${b.txCount}</td><td class="num okc">${b.sigs}</td><td class="num dim">${ago(b.time)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>Latest transactions</h3><div class="tw"><table><thead><tr><th>Hash</th><th>What</th><th>From and to</th><th class="num coin">${COIN}</th></tr></thead><tbody>${txs.length ? txs.map((t) => `<tr><td>${link(t)}</td><td>${kind(t)}</td><td class="mu">${acct(t.from, 7)} to ${acct(t.to, 7)}</td><td class="num">${num(t.amount)}</td></tr>`).join('') : `<tr><td colspan="4" class="empty">Nobody has sent anything in the last few blocks. <a class="l" href="/wallet">Send the next one</a>.</td></tr>`}</tbody></table></div></div></div>`; }
+
+const sig = (label, s) => (s ? `<div class="sh"><span>${label} <span class="dim">${(s.length / 2).toLocaleString()} bytes</span></span><button data-copy>Copy</button></div><div class="sig" tabindex="0">${esc(s)}</div>` : '');
+function block(b, k) { if (!b) return miss('No such block', `Block ${esc(k)} is not on this chain yet.`);
+  V.innerHTML = `<div class="card det"><h1>Block ${b.height.toLocaleString()}</h1>${list([['Hash', b.hash], ['Parent', b.height > 1 ? `<a class="l" href="/explorer/block/${b.height - 1}">${b.prev}</a>` : b.prev], ['Time', `${new Date(b.time).toLocaleString()}, ${ago(b.time)}`], ['Proposed by', `${esc(b.proposerName)}, ${acct(b.proposer, 12)}`], ['Transaction root', b.txRoot], ['Transactions', b.txCount], ['Fees', num(b.fees, 6) + ' ' + COIN], ['Signatures', `<span class="okc">${1 + b.attestations.length} ${esc(b.alg)}, all checked by the node</span>`]])}
+  ${b.txList.length ? `<h2>Transactions</h2><div class="tw"><table><tbody>${b.txList.map((t) => `<tr><td>${link(t)}</td><td>${kind(t)}</td><td class="mu">${acct(t.from)} to ${acct(t.to)}</td><td class="num">${num(t.amount)} ${COIN}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  <h2>Signatures over this header</h2>${sig('Proposer, ' + esc(b.proposerName), b.sig)}${b.attestations.map((a) => sig(esc(a.name) + (a.community ? ' <span class="tag">community</span>' : ''), a.sig)).join('')}${b.sig ? '' : '<p class="sub">This node keeps full signatures for recent blocks only. The header still records how many it checked.</p>'}</div>`; }
+function tx(t) { if (!t) return miss('Not in a block yet', 'If you have just sent it, it lands in the next block, about four seconds away.');
+  V.innerHTML = `<div class="card det"><h1>${kind(t)}</h1>${list([['Hash', t.hash], ['Status', `<span class="okc">In block</span> <a class="l" href="/explorer/block/${t.block}">${t.block.toLocaleString()}</a>`], ['From', acct(t.from, 30)], ['To', acct(t.to, 30)], ['Amount', num(t.amount, 8) + ' ' + COIN], ...(t.detail ? [['Details', esc(t.detail)]] : []), ['Fee', num(t.fee, 6) + ' ' + COIN], ['Nonce', t.nonce], ['Signature', `<span class="okc">ML-DSA-44, ${t.sigBytes.toLocaleString()} bytes, checked before it entered the block</span>`], ['Time', new Date(t.time).toLocaleString()]])}</div>`; }
+async function account(a) { if (!/^yew1[0-9a-f]{40}$/.test(a)) return miss('Not an address', 'Addresses start with yew1 and are 44 characters long.'); const r = await api('/api/account/' + a); if (!r) return miss('No such account', 'This address has not appeared on the chain.');
+  V.innerHTML = `<div class="card det"><h1>Account</h1>${list([['Address', a], ['Balance', num(r.balance, 6) + ' ' + COIN], ['Transactions', r.txs.toLocaleString()], ['Next nonce', r.nonce], ['Public key', r.pubKnown ? 'ML-DSA-44, shown on chain' : 'Not shown yet. The first payment shows it.']])}
+  ${r.recent.length ? `<h2>Recent</h2><div class="tw"><table><tbody>${r.recent.map((t) => `<tr><td><a class="l" href="/explorer/block/${t.block}">#${t.block.toLocaleString()}</a></td><td>${link(t)}</td><td>${kind(t)}</td><td class="mu">${t.from === a ? 'to ' + acct(t.to) : 'from ' + acct(t.from)}</td><td class="num">${num(t.amount)} ${COIN}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`; }
+route();
+</script></body></html>

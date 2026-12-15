@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs · YEW</title><meta name="description" content="How YEW works: keys, addresses, payments, blocks, fees and the node API.">
+<meta property="og:title" content="YEW docs"><meta property="og:description" content="Keys, addresses, payments, blocks, fees and the node API."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
+<style>
+.doc{display:grid;grid-template-columns:210px minmax(0,780px);gap:70px;justify-content:center}.toc{position:sticky;top:120px;align-self:start;display:grid;gap:2px}.toc a{font:400 13px var(--mono);color:var(--mu);padding:8px 0 8px 14px;border-left:1px solid var(--line)}.toc a:hover,.toc a.on{color:var(--ice);border-color:var(--acc)}
+article h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;margin-bottom:20px}article h2{font-size:27px;margin:60px 0 14px;scroll-margin-top:110px}article p,article li{color:var(--mu);font-size:16px;line-height:1.78;margin-top:12px}article ul{padding-left:20px}article b{color:var(--ice);font-weight:400}article a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--lo);text-underline-offset:3px}article table{margin-top:20px}article .tw{margin-top:8px}
+@media(max-width:900px){.doc{grid-template-columns:minmax(0,1fr);gap:24px}.toc{position:static;display:flex;flex-wrap:wrap;gap:6px 18px}.toc a{border:0;padding:4px 0}}
+</style></head><body>
+<main class="wrap"><div class="doc">
+<nav class="toc" aria-label="On this page"><a href="#start">Start here</a><a href="#why">Why it exists</a><a href="#keys">Keys and hashes</a><a href="#address">Addresses</a><a href="#sdk">In your own app</a><a href="#payments">Payments</a><a href="#blocks">Blocks</a><a href="#earn">Rewards and fees</a><a href="#coins">tYEW and $YEW</a><a href="#api">Node API</a><a href="#limits">Limits today</a></nav>
+<article>
+<h1 id="start">How YEW works</h1>
+<p>YEW is a layer 1 that signs everything with lattice cryptography. Accounts, blocks and validator votes all use ML-DSA, the signature standard NIST published as FIPS 204 in August 2024. Nothing on the chain is secured by an elliptic curve.</p>
+<p>The fastest way in is the <a href="/wallet">wallet</a>: <span data-net="make a key, claim test coins, send some.">make a key and write down its backup.</span> To see a signature up close, try the <a href="/lab">signature lab</a>.</p>
+
+<h2 id="why">Why it exists</h2>
+<p>Bitcoin, Ethereum and Robinhood Chain sign with secp256k1. Solana signs with Ed25519. Both rest on the same kind of problem, and Shor's algorithm solves that problem on a large enough quantum computer. No such machine exists today.</p>
+<p>The trouble is timing. A public key that was shown once stays on chain, so it can be attacked whenever the machine arrives. Changing a live network means a fork, room for bigger signatures, and every holder moving in time. NIST's transition plan, IR 8547, came out in October 2026: it deprecates these signatures after 2030 and stops allowing them after 2035. YEW starts on the other side of that change.</p>
+
+<h2 id="keys">Keys and hashes</h2>
+<div class="tw"><table><thead><tr><th>Used for</th><th>Scheme</th><th class="num">Public key</th><th class="num">Signature</th><th class="num">NIST level</th></tr></thead><tbody><tr><td>Payments and apps</td><td class="nb">ML-DSA-44</td><td class="num">1,312 B</td><td class="num">2,420 B</td><td class="num">2</td></tr><tr><td>Blocks and votes</td><td class="nb">ML-DSA-65</td><td class="num">1,952 B</td><td class="num">3,309 B</td><td class="num">3</td></tr><tr><td>Hashes and addresses</td><td class="nb">SHA3-256</td><td class="num">none</td><td class="num">32 B</td><td class="num">2</td></tr></tbody></table></div>
+<p>The browser signs with <b>@noble/post-quantum</b>, an open-source library that has not been independently audited. It writes standard FIPS 204 keys and signatures, so any other implementation can check them. Signing mixes in 32 fresh random bytes each time.</p>
+
+<h2 id="address">Addresses</h2>
+<pre class="code">seed     32 random bytes, kept in your browser
+key pair ML-DSA-44, derived from the seed
+address  "yew1" + first 20 bytes of SHA3-256(public key), in hex</pre>
+<p>The seed is the whole wallet. The <a href="/wallet">wallet page</a> shows it once you ask, and restores from it.</p>
+
+<h2 id="sdk">In your own app</h2>
+<pre class="code" id="four">import { wallet, verify } from '/yew.js';
+const me = await wallet();
+const sig = me.sign('hello');
+await verify('hello', me.pub, sig);   // true</pre>
+<p>Four lines in a module script make a key, sign with it and check the result. No node is involved. From another site, import <b id="full" style="overflow-wrap:anywhere">/yew.js</b>. In Node, copy <a href="/yew.js">yew.js</a> and <a href="/vendor/pq.js">vendor/pq.js</a> next to your script and import <b>./yew.js</b>.</p>
+<p><b>me.address</b> is the yew1 address, <b>me.seed</b> is the backup, and <b>wallet(seed)</b> brings the same wallet back.</p>
+
+<h2 id="payments">Payments</h2>
+<pre class="code">body = { amount, chain: "yew-testnet-1", fee, from, nonce, to }
+sig  = ML-DSA-44 over the body, as JSON with its keys in alphabetical order
+send = body + public key (1,312 B) + sig (2,420 B)</pre>
+<ul><li>The public key has to hash to the <b>from</b> address, and the signature has to check out against the body.</li><li>The <b>nonce</b> has to be the account's next one, so a payment cannot be played twice.</li><li>The <b>chain</b> field ties the signature to this network.</li><li>The fee is 0.001 tYEW, whatever the amount.</li></ul>
+<p>Swaps, vaults and launches are signed the same way, each with its own fields.</p>
+
+<h2 id="blocks">Blocks</h2>
+<p>A block is made every four seconds. Turns to propose go round the validators that are online. The header for the slot is published, each validator works out its hash and signs that hash with ML-DSA-65, and the signatures go into the block.</p>
+<pre class="code">header = { height, prev, proposer, time, txCount, txRoot }
+hash   = SHA3-256(header)
+block  = header + proposer's signature + the other validators' signatures</pre>
+<p>There are four genesis validators. The set is open: stake 500 tYEW and join from a <a href="/node">browser tab</a> or with the <a href="/validators">script</a>. A validator that misses its turn is skipped for that slot, and a genesis validator fills in.</p>
+
+<h2 id="earn">Rewards and fees</h2>
+<ul><li>Proposing a block: 2 tYEW, plus the fees of the transactions in it.</li><li>Signing a block someone else proposed: 0.25 tYEW.</li><li>Swapping on the DEX: 0.3%, kept in the pool for those who supply it.</li><li>Trading on the launchpad: 1%.</li></ul>
+
+<h2 id="coins">tYEW and $YEW</h2>
+<p><b>tYEW</b> is the testnet coin. The faucet gives out 1,000 an hour per address. <b>$YEW</b> is the project's token on Robinhood Chain. When mainnet starts, $YEW moves one to one into the native coin. The <a href="/migrate">migration page</a> explains how and shows when it opens.</p>
+
+<h2 id="api">Node API</h2>
+<pre class="code">GET  /api/stats               height, validators, totals
+GET  /api/blocks?n=20         newest blocks
+GET  /api/block/&lt;height or hash&gt;
+GET  /api/tx/&lt;hash&gt;
+GET  /api/account/&lt;yew1…&gt;     balance, nonce, recent activity
+POST /api/tx                  a signed payment
+POST /api/faucet              { "address": "yew1…" }
+GET  /api/live                server-sent events, one per block
+POST /rpc                     JSON-RPC 2.0</pre>
+<p>The <a href="/rpc">build page</a> lists the RPC methods, runs them live and shows the SDK.</p>
+
+<h2 id="limits">Limits today</h2>
+<ul><li><span data-net="The testnet is running. Coins on it are for testing, and the chain can be reset.">No public node is running yet. The wallet keys, the signature lab and the scanner work without one; payments and apps need it.</span></li><li>The network starts from four genesis validators run by the project. Until enough others join, it depends on them.</li><li>ML-DSA protects signatures. It does not hide anything: balances and payments are public.</li><li>No known quantum algorithm breaks ML-DSA. That is the state of the research, and research moves.</li><li>An address keeps 160 bits of a hash, which is a lower bar than the signature itself. The <a href="/whitepaper#limits">whitepaper</a> says what that means.</li><li>The code has not had an outside audit.</li></ul>
+</article></div></main>
+<script src="/common.js"></script><script>shell('/docs'); $('full').textContent = siteUrl() + '/yew.js';
+const links = [...document.querySelectorAll('.toc a')], spy = () => { let cur = links[0]; for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.3) cur = a; links.forEach((a) => a.classList.toggle('on', a === cur)); }; addEventListener('scroll', spy, { passive: true }); spy();
+</script></body></html>
