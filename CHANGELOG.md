@@ -8,7 +8,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 - **Wallet keys.** ML-DSA-44 keys made in the browser, `yew1` addresses, seed backup and restore.
 - **Signature lab.** Sign any text, change a letter or one byte, and see whether the signature still holds. ML-DSA-44 and ML-DSA-65.
-- **Scanner.** Whether the public key behind a Bitcoin, Ethereum, Robinhood Chain or Solana address is already visible.
+- **Scanner.** Whether the public key behind a Bitcoin, Ethereum, Elysium or Solana address is already visible.
 - **SDK.** One file that makes wallets, signs and checks signatures.
 - **Docs and whitepaper.**
 - **Pages for the chain:** explorer, launchpad, DEX, vaults, validators, Lifeboat, forge, points, migration and RPC.

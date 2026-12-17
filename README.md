@@ -34,7 +34,7 @@ There are no chain tests, because there is no chain in this repository.
 |---|---|
 | `/wallet` | Makes an ML-DSA-44 key in the browser, shows its `yew1` address, backs up and restores the seed |
 | `/lab` | Signs any text with ML-DSA-44 or ML-DSA-65, then lets you change a letter or a byte and watch the check fail |
-| `/scan` | Looks an address up on Bitcoin, Ethereum, Robinhood Chain or Solana and says whether its public key is already visible |
+| `/scan` | Looks an address up on Bitcoin, Ethereum, Elysium or Solana and says whether its public key is already visible |
 | `/docs`, `/whitepaper` | How YEW is designed, what it costs and what it does not solve |
 | `/yew.js` | The SDK: makes wallets, signs and checks signatures. Sending needs a node |
 
@@ -58,7 +58,7 @@ node scripts/configure.cjs --domain example.org --x handle --repo owner/name --c
 - `client/vendor/pq.js` is the signing library, noble post-quantum 0.2.1. `entry.mjs` next to it has the command that rebuilds it byte for byte.
 - `client/yew-node.js` is the script a validator would run. It needs a node to talk to.
 - `server/site.js` serves `client/` and nothing else. Any static host can do the same.
-- `server/evm.js` checks Robinhood Chain wallet signatures and reads token balances. It is tested and waiting for a node to use it.
+- `server/evm.js` checks Elysium wallet signatures and reads token balances. It is tested and waiting for a node to use it.
 - `scripts/` sets the launch values and the name. `test/` holds the tests.
 
 ## Security

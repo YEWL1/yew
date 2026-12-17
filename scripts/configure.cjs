@@ -24,11 +24,11 @@ const url = config.domain && 'https://' + config.domain, x = config.x && 'https:
 // every replacement must find its place exactly once, so a changed file is noticed and nothing is half written
 const out = new Map(); const edit = (file, pattern, text) => { const s = out.get(file) ?? fs.readFileSync(at(file), 'utf8'), n = [...s.matchAll(new RegExp(pattern, 'g' + (pattern.flags || '').replace('g', '')))].length; if (n !== 1) stop(`${file}: expected one place for ${pattern}, found ${n}`); out.set(file, s.replace(pattern, () => text)); };
 
-edit('client/common.js', /const SITE = \{[^\n]*\};/, `const SITE = { url: ${q(url)}, x: ${q(x)}, github: ${q(gh)}, token: ${q(config.ca)}, explorer: 'https://robinhoodchain.blockscout.com' };`);
+edit('client/common.js', /const SITE = \{[^\n]*\};/, `const SITE = { url: ${q(url)}, x: ${q(x)}, github: ${q(gh)}, token: ${q(config.ca)}, explorer: 'https://elysium.kinetiq.xyz/explorer' };`);
 const script = fs.readdirSync(at('client')).find((f) => /^[a-z]+-node\.js$/.test(f)); edit('client/' + script, /_RPC \|\| '[^']*'/, `_RPC || '${url || 'http://localhost:8386'}'`);
 // link previews need a full address for the picture
 for (const f of fs.readdirSync(at('client')).filter((f) => f.endsWith('.html') && f !== '404.html')) edit('client/' + f, /property="og:image" content="[^"]*\/og\.png"/, `property="og:image" content="${url}/og.png"`);
-const links = [url && `[${config.domain}](${url})`, url && `[Docs](${url}/docs)`, x && `[X](${x})`, config.ca && `[$${config.ticker} on Robinhood Chain](https://robinhoodchain.blockscout.com/token/${config.ca})`].filter(Boolean).join(' · ');
+const links = [url && `[${config.domain}](${url})`, url && `[Docs](${url}/docs)`, x && `[X](${x})`, config.ca && `[$${config.ticker} on Elysium](https://elysium.kinetiq.xyz/explorer/address/${config.ca})`].filter(Boolean).join(' · ');
 edit('README.md', /<!-- links -->[\s\S]*?<!-- \/links -->/, `<!-- links -->${links ? '\n' + links + '\n' : ''}<!-- /links -->`);
 const pkg = JSON.parse(fs.readFileSync(at('package.json'), 'utf8')); delete pkg.homepage; delete pkg.repository; if (url) pkg.homepage = url; if (gh) pkg.repository = { type: 'git', url: `git+${gh}.git` };
 out.set('package.json', JSON.stringify(pkg, null, 2) + '\n'); out.set('project.config.json', JSON.stringify(config, null, 2) + '\n');
