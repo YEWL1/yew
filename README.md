@@ -1,7 +1,7 @@
 # YEW
 
 <!-- links -->
-[yewl1.net](https://yewl1.net) · [Docs](https://yewl1.net/docs)
+[yewl1.net](https://yewl1.net) · [Docs](https://yewl1.net/docs) · [X](https://x.com/YEWChain)
 <!-- /links -->
 
 A quantum-resistant layer 1 in development. Accounts sign with ML-DSA-44 and validators with ML-DSA-65 (NIST FIPS 204), and every hash is SHA3-256.

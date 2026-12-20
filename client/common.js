@@ -1,6 +1,6 @@
 // Shared header, footer and small helpers for every page.
 // The line below is written by `node scripts/configure.cjs` from project.config.json. Empty values hide their buttons.
-const SITE = { url: 'https://yewl1.net', x: '', github: 'https://github.com/YEWL1/yew', token: '', explorer: 'https://elysium.kinetiq.xyz/explorer' };
+const SITE = { url: 'https://yewl1.net', x: 'https://x.com/YEWChain', github: 'https://github.com/YEWL1/yew', token: '', explorer: 'https://elysium.kinetiq.xyz/explorer' };
 const NAME = 'YEW', TICKER = '$YEW', COIN = 'tYEW', CHAIN_LABEL = 'yew-testnet-1';
 
 // the mark: one trunk, two splits, four ends. It is how a block commits to its transactions: every leaf hashed up to one root.
