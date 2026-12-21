@@ -4,7 +4,7 @@
 [yewl1.net](https://yewl1.net) · [Docs](https://yewl1.net/docs) · [X](https://x.com/YEWChain)
 <!-- /links -->
 
-A quantum-resistant layer 1 in development. Accounts sign with ML-DSA-44 and validators with ML-DSA-65 (NIST FIPS 204), and every hash is SHA3-256.
+A quantum-resistant layer 1 in development. Accounts sign with ML-DSA-44 and validators with ML-DSA-65 (NIST FIPS 204), and every hash is SHA3-256. $YEW, the project's token, is on Ink, an Ethereum layer 2 (chain id 57073).
 
 This repository holds the website, the browser wallet, the signature lab, the address scanner and the SDK. **It does not hold a YEW node.** Nothing here makes blocks, keeps balances or answers the API that the chain pages call, so those pages open and say that no node is answering.
 
@@ -34,7 +34,7 @@ There are no chain tests, because there is no chain in this repository.
 |---|---|
 | `/wallet` | Makes an ML-DSA-44 key in the browser, shows its `yew1` address, backs up and restores the seed |
 | `/lab` | Signs any text with ML-DSA-44 or ML-DSA-65, then lets you change a letter or a byte and watch the check fail |
-| `/scan` | Looks an address up on Bitcoin, Ethereum, Elysium or Solana and says whether its public key is already visible |
+| `/scan` | Looks an address up on Bitcoin, Ethereum, Ink or Solana and says whether its public key is already visible |
 | `/docs`, `/whitepaper` | How YEW is designed, what it costs and what it does not solve |
 | `/yew.js` | The SDK: makes wallets, signs and checks signatures. Sending needs a node |
 
@@ -44,7 +44,7 @@ There are no chain tests, because there is no chain in this repository.
 
 ## Launch values
 
-The domain, the X handle, the repository and the token address are not set. One command fills them in everywhere, and an empty value takes them out again:
+The token address is not set yet. One command fills the launch values in everywhere, and an empty value takes them out again:
 
 ```bash
 node scripts/configure.cjs --domain example.org --x handle --repo owner/name --ca 0x0000000000000000000000000000000000000000
@@ -58,7 +58,7 @@ node scripts/configure.cjs --domain example.org --x handle --repo owner/name --c
 - `client/vendor/pq.js` is the signing library, noble post-quantum 0.2.1. `entry.mjs` next to it has the command that rebuilds it byte for byte.
 - `client/yew-node.js` is the script a validator would run. It needs a node to talk to.
 - `server/site.js` serves `client/` and nothing else. Any static host can do the same.
-- `server/evm.js` checks Elysium wallet signatures and reads token balances. It is tested and waiting for a node to use it.
+- `server/evm.js` checks Ink wallet signatures and reads token balances. It is tested and waiting for a node to use it.
 - `scripts/` sets the launch values and the name. `test/` holds the tests.
 
 ## Security

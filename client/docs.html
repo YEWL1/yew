@@ -15,7 +15,7 @@ article h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;margin-bottom:20px}
 <p>The fastest way in is the <a href="/wallet">wallet</a>: <span data-net="make a key, claim test coins, send some.">make a key and write down its backup.</span> To see a signature up close, try the <a href="/lab">signature lab</a>.</p>
 
 <h2 id="why">Why it exists</h2>
-<p>Bitcoin, Ethereum and Elysium sign with secp256k1. Solana signs with Ed25519. Both rest on the same kind of problem, and Shor's algorithm solves that problem on a large enough quantum computer. No such machine exists today.</p>
+<p>Bitcoin, Ethereum and Ink sign with secp256k1. Solana signs with Ed25519. Both rest on the same kind of problem, and Shor's algorithm solves that problem on a large enough quantum computer. No such machine exists today.</p>
 <p>The trouble is timing. A public key that was shown once stays on chain, so it can be attacked whenever the machine arrives. Changing a live network means a fork, room for bigger signatures, and every holder moving in time. NIST's transition plan, IR 8547, came out in October 2026: it deprecates these signatures after 2030 and stops allowing them after 2035. YEW starts on the other side of that change.</p>
 
 <h2 id="keys">Keys and hashes</h2>
@@ -54,7 +54,7 @@ block  = header + proposer's signature + the other validators' signatures</pre>
 <ul><li>Proposing a block: 2 tYEW, plus the fees of the transactions in it.</li><li>Signing a block someone else proposed: 0.25 tYEW.</li><li>Swapping on the DEX: 0.3%, kept in the pool for those who supply it.</li><li>Trading on the launchpad: 1%.</li></ul>
 
 <h2 id="coins">tYEW and $YEW</h2>
-<p><b>tYEW</b> is the testnet coin. The faucet gives out 1,000 an hour per address. <b>$YEW</b> is the project's token on Elysium, an EVM chain (chain id 99901) where gas is paid in HYPE. When mainnet starts, $YEW moves one to one into the native coin. The <a href="/migrate">migration page</a> explains how and shows when it opens.</p>
+<p><b>tYEW</b> is the testnet coin. The faucet gives out 1,000 an hour per address. <b>$YEW</b> is the project's token on Ink, an Ethereum layer 2 (chain id 57073) where gas is paid in ETH. When mainnet starts, $YEW moves one to one into the native coin. The <a href="/migrate">migration page</a> explains how and shows when it opens.</p>
 
 <h2 id="api">Node API</h2>
 <pre class="code">GET  /api/stats               height, validators, totals

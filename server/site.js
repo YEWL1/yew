@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const ROOT = path.join(__dirname, '..', 'client'), PORT = +process.env.PORT || 8386;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 // the public read-only services the scanner and the migration page ask, and no other place a page may send data to
-const ASKS = ['https://mempool.space', 'https://blockstream.info', 'https://ethereum-rpc.publicnode.com', 'https://rpc.elysium.kinetiq.xyz', 'https://solana-rpc.publicnode.com', 'https://api.coingecko.com'];
+const ASKS = ['https://mempool.space', 'https://blockstream.info', 'https://ethereum-rpc.publicnode.com', 'https://rpc-gel.inkonchain.com', 'https://solana-rpc.publicnode.com', 'https://api.coingecko.com'];
 const HEADERS = {
   'content-security-policy': `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' ${ASKS.join(' ')}; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'`,
   'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin', 'cross-origin-opener-policy': 'same-origin-allow-popups',

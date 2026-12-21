@@ -4,7 +4,7 @@
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
 <style>
 .two{grid-template-columns:1fr 1.1fr}textarea{min-height:118px;font-size:15px;line-height:1.6}
-.ok,.no{display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px solid;border-radius:8px;margin-top:16px}.ok{border-color:var(--acc);background:rgba(80,227,194,.07)}.no{border-color:var(--bad);background:rgba(240,82,107,.07)}.ok b,.no b{font:500 21px var(--display);font-stretch:112%;white-space:nowrap}.ok span,.no span{font:400 12.5px/1.55 var(--mono);color:var(--mu)}
+.ok,.no{display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px solid;border-radius:8px;margin-top:16px}.ok{border-color:var(--acc);background:rgba(138,97,255,.07)}.no{border-color:var(--bad);background:rgba(236,109,109,.07)}.ok b,.no b{font:500 21px var(--display);font-stretch:112%;white-space:nowrap}.ok span,.no span{font:400 12.5px/1.55 var(--mono);color:var(--mu)}
 #map{width:100%;display:block;image-rendering:pixelated;cursor:crosshair;border:1px solid var(--line);background:var(--void)}.sz{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 0;font:400 12.5px/1.6 var(--mono);color:var(--mu)}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}.nums div{border:1px solid var(--line);padding:12px 13px}.nums b{display:block;font:400 15px var(--mono);margin-top:6px}
 @media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}.ok,.no{flex-direction:column;align-items:flex-start;gap:6px}}
@@ -31,7 +31,7 @@ import * as pq from '/vendor/pq.js'; import { hex, enc, random } from '/keys.js'
 shell('/lab');
 let alg, key, sig, orig, changed = -1, ms = {}; const clock = (name, f) => { const t = performance.now(), r = f(); ms[name] = performance.now() - t; return r; }, cv = $('map'), cx = cv.getContext('2d'), COLS = 55;
 function paint() { const rows = Math.ceil(sig.length / COLS); if (cv.height !== rows * 8) { cv.width = COLS * 8; cv.height = rows * 8; } cx.clearRect(0, 0, cv.width, cv.height);
-  sig.forEach((b, i) => { const l = 0.12 + (b / 255) * 0.88; cx.fillStyle = i === changed ? '#f0526b' : i < 64 ? `rgba(218,252,242,${0.35 + (b / 255) * 0.65})` : `rgba(80,227,194,${l.toFixed(2)})`; cx.fillRect((i % COLS) * 8, Math.floor(i / COLS) * 8, 7, 7); }); }
+  sig.forEach((b, i) => { const l = 0.12 + (b / 255) * 0.88; cx.fillStyle = i === changed ? '#ec6d6d' : i < 64 ? `rgba(246,244,255,${0.35 + (b / 255) * 0.65})` : `rgba(138,97,255,${l.toFixed(2)})`; cx.fillRect((i % COLS) * 8, Math.floor(i / COLS) * 8, 7, 7); }); }
 function check() { const ok = clock('Check', () => { try { return alg.verify(key.publicKey, enc($('m').value), sig); } catch { return false; } }); $('v').className = ok ? 'ok' : 'no'; $('v').setAttribute('role', 'status');
   $('v').innerHTML = ok ? '<b>It checks out</b><span>This key signed exactly these words.</span>' : `<b>It does not match</b><span>${changed >= 0 ? 'One byte of the signature is different, and that is enough.' : 'The words changed after they were signed.'}</span>`;
   $('t').innerHTML = [['Make the key', ms.Key], ['Sign', ms.Sign], ['Check', ms.Check], ['Size', 0]].map(([k, v]) => `<div><span class="lbl">${k}</span><b>${v ? (v < 10 ? v.toFixed(1) : Math.round(v)) + ' ms' : sig.length.toLocaleString() + ' B'}</b></div>`).join(''); $('undo').hidden = changed < 0; $('hexs').textContent = hex(sig.slice(0, 40)) + '…'; paint(); }

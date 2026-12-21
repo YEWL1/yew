@@ -1,4 +1,4 @@
-// The little of Elysium a YEW node needs, by hand: keccak-256, secp256k1 public key recovery for personal_sign,
+// The little of Ink a YEW node needs, by hand: keccak-256, secp256k1 public key recovery for personal_sign,
 // EIP-1271 for contract wallets, and read-only JSON-RPC. Elliptic curves appear here and nowhere else: only to check the
 // wallet a holder is moving away from. Nothing on the YEW chain itself is ever signed with one.
 'use strict';
@@ -69,7 +69,7 @@ module.exports = function evm(rpcs) {
         const j = await r.json(); if (j.error) throw new Error(j.error.message || 'RPC error'); return j.result;
       } catch (e) { last = e; }
     }
-    throw new Error('Elysium RPC: ' + last.message);
+    throw new Error('Ink RPC: ' + last.message);
   }
   const call = (to, data) => rpc('eth_call', [{ to, data }, 'latest']);
   const decimalsCache = new Map();
