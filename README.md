@@ -1,7 +1,7 @@
 # YEW
 
 <!-- links -->
-[yewl1.net](https://yewl1.net) · [Docs](https://yewl1.net/docs) · [X](https://x.com/YEWChain)
+[yewl1.net](https://yewl1.net) · [Docs](https://yewl1.net/docs) · [X](https://x.com/YEWChain) · [$YEW on Ink](https://explorer.inkonchain.com/token/0x4b65b6b74ab65e736714e77084f7a32df04ac80d)
 <!-- /links -->
 
 Post-quantum accounts, a launchpad and a DEX on Ink, the Ethereum layer 2 with chain id 57073.

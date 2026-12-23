@@ -1,6 +1,6 @@
 // Shared header, footer and small helpers for every page.
 // The line below is written by `node scripts/configure.cjs` from project.config.json. Empty values hide their buttons.
-const SITE = { url: 'https://yewl1.net', x: 'https://x.com/YEWChain', github: 'https://github.com/YEWL1/yew', token: '', explorer: 'https://explorer.inkonchain.com' };
+const SITE = { url: 'https://yewl1.net', x: 'https://x.com/YEWChain', github: 'https://github.com/YEWL1/yew', token: '0x4b65b6b74ab65e736714e77084f7a32df04ac80d', explorer: 'https://explorer.inkonchain.com' };
 const NAME = 'YEW', TICKER = '$YEW';
 
 // the mark: one trunk, two splits, four ends. It is how an account commits to its 1,024 one-time keys: every leaf hashed up to one root.

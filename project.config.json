@@ -4,7 +4,7 @@
   "domain": "yewl1.net",
   "x": "YEWChain",
   "repo": "YEWL1/yew",
-  "ca": "",
+  "ca": "0x4b65b6b74ab65e736714e77084f7a32df04ac80d",
   "chain": "Ink",
   "chainId": 57073
 }

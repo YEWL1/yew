@@ -169,7 +169,7 @@ section{position:relative;padding:clamp(80px,10vw,140px) 0}
     <div class="done"><div class="ph cap"><span>Two</span><span>Done</span></div><p><strong>Our own review.</strong> A separate adversarial pass over the contracts, with the fixes in. Not an outside audit.</p></div>
     <div class="done"><div class="ph cap"><span>Three</span><span>Done</span></div><p><strong>The site.</strong> <a href="/wallet">Wallet</a>, <a href="/launchpad">launchpad</a> and <a href="/dex">DEX</a> pages that read and trade against the contracts.</p></div>
     <div id="rm4"><div class="ph cap"><span>Four</span><span class="stt">Next</span></div><p><strong>Deployment on Ink.</strong> The account factory, launchpad and DEX go live, and their addresses appear here and in the <a href="/docs#contracts">docs</a>.</p></div>
-    <div><div class="ph cap"><span>Five</span><span>Next</span></div><p><strong>$YEW.</strong> The project's token on Ink.</p></div>
+    <div id="rm5"><div class="ph cap"><span>Five</span><span class="stt">Next</span></div><p><strong>$YEW.</strong> The project's token on Ink.</p></div>
   </div>
 </div></section>
 
@@ -201,7 +201,7 @@ import { config, deployed, call, encodeCall, decode, eth } from '/ink.js';
 import { glyph } from '/trade.js';
 const nav = shell('/', [['/#exposed', 'Why'], ['/#how', 'How it signs'], ['/#parts', 'Apps'], ['/#cost', 'Cost'], ['/#limits', 'Limits'], ['/launchpad', 'Launchpad'], ['/dex', 'DEX']]);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (SITE.token) { $('ca').innerHTML = `<button class="ca" title="Copy the contract address"><span class="cap">${TICKER}</span><code>${esc(SITE.token)}</code></button>`; $('ca').firstChild.onclick = () => copy(SITE.token); }
+if (SITE.token) { $('ca').innerHTML = `<button class="ca" title="Copy the contract address"><span class="cap">${TICKER}</span><code>${esc(SITE.token)}</code></button>`; $('ca').firstChild.onclick = () => copy(SITE.token); $('rm5').classList.add('done'); $('rm5').querySelector('.stt').textContent = 'Done'; }
 
 // sections fade in once, and the bars grow when they are first seen
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add('in'); e.target.querySelectorAll('.t').forEach((t) => (t.style.width = Math.max(1.2, (+t.dataset.w / +t.dataset.max) * 100) + '%')); }), { threshold: 0.1 }); document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
