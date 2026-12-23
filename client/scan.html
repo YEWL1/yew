@@ -16,13 +16,14 @@
 <div class="three" style="margin-top:80px">
  <div class="card"><span class="kick">One</span><b>An address is a fingerprint</b><p>On Bitcoin, Ethereum and Ink, most addresses are a hash of the public key. The key stays out of sight until the wallet sends something. Taproot and Solana addresses are the key itself.</p></div>
  <div class="card"><span class="kick">Two</span><b>Sending shows the key</b><p>A transaction has to carry what others need to check its signature, and that is enough to read the public key. It stays on chain for good. Shor's algorithm works backwards from there.</p></div>
- <div class="card"><span class="kick">Three</span><b>A new kind of key fixes it</b><p>Moving to an address that has never sent buys time, until the next send. A lattice key like the one in the <a href="/wallet">YEW wallet</a> can be shown: no quantum attack on it is known.</p></div>
+ <div class="card"><span class="kick">Three</span><b>A new kind of key fixes it</b><p>Moving to an address that has never sent buys time, until the next send. A <a href="/wallet">YEW account</a> signs with one-time keys made of keccak-256 hashes: each is shown once, used once, and no quantum attack is known that breaks the hash.</p></div>
 </div>
 </main>
 <script src="/common.js"></script><script>
 shell('/scan');
 // Every lookup goes from this browser to a public node of that network. There is no YEW server in between.
 const NET = { eth: ['Ethereum', 'https://ethereum-rpc.publicnode.com', 'ETH', 'ethereum'], ink: ['Ink', 'https://rpc-gel.inkonchain.com', 'ETH', 'ethereum'], sol: ['Solana', 'https://solana-rpc.publicnode.com'] };
+const CONF = fetch('/config.json').then((r) => r.json()).then((c) => { if (c.rpc) NET.ink[1] = c.rpc; return c; }).catch(() => ({}));
 const get = async (url, init) => { const r = await fetch(url, { signal: AbortSignal.timeout(15000), ...init }); if (!r.ok) throw Object.assign(new Error('answered ' + r.status), { status: r.status }); return r.json(); };
 const rpc = async (net, method, params) => { const j = await get(NET[net][1], { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }); if (j.error) throw new Error(j.error.message); return j.result; };
 // what the coins at an address are worth in dollars: parts is a list of [amount, CoinGecko id], and a missing price counts as 0
@@ -34,24 +35,35 @@ const FIRST = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'; // its public key is written
 async function bitcoin(a) { let d; try { d = await get('https://mempool.space/api/address/' + encodeURIComponent(a)); } catch (e) { if (e.status === 400) throw new Error('That is not a valid Bitcoin address.'); d = await get('https://blockstream.info/api/address/' + encodeURIComponent(a)); }
   const s = d.chain_stats, spent = s.spent_txo_count + d.mempool_stats.spent_txo_count, taproot = /^bc1p/.test(a), first = a === FIRST, bal = (s.funded_txo_sum - s.spent_txo_sum) / 1e8;
   return { net: 'Bitcoin', out: first || taproot || spent > 0, why: first ? 'This is the address from the first Bitcoin block. That block paid its coins straight to a public key, so the key has been readable since January 2009.' : taproot ? 'This is a Taproot address, and a Taproot address is a public key written down. It has been readable since the first coin arrived.' : spent ? `It has spent ${times(spent, 'coin')}. Spending puts the public key on chain, and it stays there.` : 'It has never spent. The chain has only seen a hash of its key, so there is nothing for Shor\'s algorithm to start from until the first spend.' + (a[0] === '1' ? ' Coins mined in Bitcoin\'s first years are the exception. Many were paid straight to a public key, and looking up the address does not show that.' : ''), rows: [['Holds', num(bal, 8) + ' BTC'], ['Signs with', taproot ? 'Schnorr, secp256k1' : 'ECDSA, secp256k1'], ['Transactions', s.tx_count.toLocaleString()]], parts: [[bal, 'bitcoin']] }; }
-async function evm(a) { const look = async (net) => { const [n, b, c] = await Promise.all([rpc(net, 'eth_getTransactionCount', [a, 'latest']), rpc(net, 'eth_getBalance', [a, 'latest']), rpc(net, 'eth_getCode', [a, 'latest'])]); return { net: NET[net][0], sym: NET[net][2], coin: NET[net][3], sent: parseInt(n, 16), bal: Number(BigInt(b) / 10n ** 9n) / 1e9, contract: c.length > 2 && !/^0xef0100/i.test(c) }; };
+async function evm(a) { const look = async (net) => { const [n, b, c] = await Promise.all([rpc(net, 'eth_getTransactionCount', [a, 'latest']), rpc(net, 'eth_getBalance', [a, 'latest']), rpc(net, 'eth_getCode', [a, 'latest'])]); return { net: NET[net][0], sym: NET[net][2], coin: NET[net][3], sent: parseInt(n, 16), bal: Number(BigInt(b) / 10n ** 9n) / 1e9, contract: c.length > 2 && !/^0xef0100/i.test(c), code: c }; };
+  await CONF;
   const got = (await Promise.allSettled([look('eth'), look('ink')])).filter((r) => r.status === 'fulfilled').map((r) => r.value); if (!got.length) throw new Error('Neither Ethereum nor Ink answered. Try again in a moment.');
   const parts = got.map((x) => [x.bal, x.coin]), sent = got.filter((x) => x.sent && !x.contract), where = sent.map((x) => `${times(x.sent, 'transaction')} on ${x.net}`).join(' and '), rows = got.map((x) => ['On ' + x.net, num(x.bal, 6) + ' ' + x.sym]), one = got.length === 1 ? ` Only ${got[0].net} answered this time.` : '';
+  const onInk = got.find((x) => x.net === 'Ink'), yew = onInk && onInk.contract ? await yewAccount(a, onInk.code) : null;
+  if (yew) return { net: 'Ink', safe: true, why: 'This is a YEW account. Its contract on Ink moves funds only on a Winternitz one-time signature built from keccak-256, and each key signs once. No quantum attack is known that breaks the hash. The ordinary key that paid its gas can only pay.', rows: [['Signs with', 'WOTS w=16, keccak-256'], ['Keys used', `${num(yew.next)} of 1,024 in set ${yew.epoch}`], ['On Ink', num(onInk.bal, 6) + ' ETH']], parts: [[onInk.bal, onInk.coin]] };
   if (got.every((x) => x.contract) || (got.some((x) => x.contract) && !sent.length)) return { net: 'Ethereum and Ink', none: true, why: 'This address is a contract. It has no key of its own. What matters is the keys of whoever controls it.' + one, rows, parts };
   return { net: 'Ethereum and Ink', out: sent.length > 0, why: (sent.length ? `It has sent ${where}. Any one of them is enough to read its public key.` : 'It has never sent anything on these two chains, so they have only seen a hash of its key. Signed messages and other chains can still give it away.') + one, rows: [...rows, ['Signs with', 'ECDSA, secp256k1']], parts }; }
+async function yewAccount(a, code) {
+  const c = await CONF; if (!c.accountRuntime) return null;
+  try {
+    const w = (await rpc('ink', 'eth_call', [{ to: a, data: '0xc19d93fb' }, 'latest'])).slice(2).match(/.{64}/g); // state()
+    if (!w || w.length < 5) return null;
+    return code.toLowerCase().split(w[4]).join('0'.repeat(64)) === c.accountRuntime ? { epoch: parseInt(w[1], 16), next: parseInt(w[2], 16) } : null;
+  } catch { return null; }
+}
 async function solana(a) { const r = (await rpc('sol', 'getAccountInfo', [a, { encoding: 'base64' }])).value, bal = r ? r.lamports / 1e9 : 0, own = r && r.owner !== '11111111111111111111111111111111';
   return own ? { net: 'Solana', none: true, why: 'This account belongs to a program. It has no wallet key of its own. Scan the wallet that controls it instead.', rows: [['Holds', num(bal, 6) + ' SOL']], parts: [[bal, 'solana']] } : { net: 'Solana', out: true, why: 'A Solana wallet address is its Ed25519 public key. It shows from the day the address is shared, before the first transaction.', rows: [['Holds', num(bal, 6) + ' SOL'], ['Signs with', 'Ed25519']], parts: [[bal, 'solana']] }; }
-function pick(a) { if (/^yew1[0-9a-f]{40}$/i.test(a)) return async () => ({ net: NAME, safe: true, why: 'This wallet signs with ML-DSA-44. Its public key shows after the first payment, and no quantum attack on that kind of key is known.', rows: [['Signs with', 'ML-DSA-44'], ['Public key', '1,312 bytes'], ['Signature', '2,420 bytes']] });
+function pick(a) {
   if (/^0x[0-9a-f]{40}$/i.test(a)) return evm; if (/^bc1[a-z0-9]{11,87}$/i.test(a) || /^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a)) return bitcoin; if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a) && b58len(a) === 32) return solana; return null; }
 
 let turn = 0;
 async function scan() { const a = $('a').value.trim(), me = ++turn; if (!a) return $('a').focus(); history.replaceState(0, '', '#' + encodeURIComponent(a)); const f = pick(a), box = (html) => { $('res').innerHTML = html; };
   if (!f) return box('<div class="card empty">That does not look like a Bitcoin, Ethereum, Ink or Solana address. Check for a missing character.</div>'); box('<div class="card empty">Asking the network…</div>');
   let r, worth = 0; try { r = await f(/^bc1/i.test(a) ? a.toLowerCase() : a); worth = await value(r.parts); } catch (e) { return me === turn && box(`<div class="card empty">${esc(e.name === 'TimeoutError' || e instanceof TypeError ? 'The network did not answer. Try again in a moment.' : e.message)}</div>`); } if (me !== turn) return;
-  const head = r.safe ? '<span class="g">Already lattice.</span>' : r.none ? 'No key of its own.' : r.out ? '<span class="bad">It is showing.</span>' : '<span class="g">Still hidden.</span>';
+  const head = r.safe ? '<span class="g">Already post-quantum.</span>' : r.none ? 'No key of its own.' : r.out ? '<span class="bad">It is showing.</span>' : '<span class="g">Still hidden.</span>';
   const text = r.out ? `The public key behind my ${r.net === 'Ethereum and Ink' ? 'wallet' : r.net + ' wallet'} is already on chain. Check yours:` : `My ${r.net === 'Ethereum and Ink' ? 'wallet' : r.net + ' wallet'} has not shown its public key yet. Check yours:`;
   box(`<div class="card out ${r.out ? 'no' : ''}"><span class="kick">${r.net}</span><h2>${head}</h2><div class="ad">${esc(a)}</div><p style="margin-top:16px">${r.why}</p><div class="nums">${[...r.rows, ...(worth >= 1 ? [[r.out ? 'Behind a shown key' : 'Worth about', '$' + num(worth, 0)]] : [])].map(([k, v]) => `<div><span class="lbl">${k}</span><b>${v}</b></div>`).join('')}</div>
-    <div class="row" style="margin-top:22px">${r.safe ? '' : `<a class="btn pri" href="/wallet">Make a lattice key</a>${r.none ? '' : `<a class="btn" target="_blank" rel="noopener" href="${shareUrl(text + '\n\n' + siteUrl() + '/scan')}">Post the result</a>`}`}</div></div>`); }
+    <div class="row" style="margin-top:22px">${r.safe ? '' : `<a class="btn pri" href="/wallet">Make a YEW account</a>${r.none ? '' : `<a class="btn" target="_blank" rel="noopener" href="${shareUrl(text + '\n\n' + siteUrl() + '/scan')}">Post the result</a>`}`}</div></div>`); }
 $('sf').onsubmit = (e) => { e.preventDefault(); scan(); }; document.querySelector('.try').onclick = (e) => { if (e.target.dataset.a) { $('a').value = e.target.dataset.a; scan(); } };
 const fromLink = () => { if (location.hash.length > 1) { $('a').value = decodeURIComponent(location.hash.slice(1)); scan(); } }; addEventListener('hashchange', fromLink); fromLink();
 </script></body></html>

@@ -1,78 +1,152 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DEX · YEW</title><meta name="description" content="Swap tYEW and tUSD on the YEW testnet. Your browser signs each order with ML-DSA-44.">
-<meta property="og:title" content="Your key signs. The block swaps."><meta property="og:description" content="Swap tYEW and tUSD on the YEW testnet. Each order is signed with ML-DSA-44 in your browser."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<title>DEX · YEW</title><meta name="description" content="Swap ETH and tokens on Ink from a post-quantum account. Constant-product pools, 0.3% to liquidity providers, locked liquidity for launchpad graduates.">
+<meta property="og:title" content="Swap on Ink, signed post-quantum"><meta property="og:description" content="Constant-product ETH pools on Ink. From a YEW account, each swap is signed with a hash-based one-time key that the account contract checks."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
 <style>
-.lay{display:grid;grid-template-columns:1fr 440px;gap:20px;margin-top:38px;align-items:start}.lay>*{min-width:0}.lay .kpis{margin-top:0}.lay .kpis .v{font-size:22px}
-.px{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}.px b{font:500 30px var(--display);font-stretch:112%;display:block;margin-top:4px}
-.sw{padding:14px}.tabs{display:flex;gap:4px;align-items:center;margin-bottom:12px}.tabs button{background:none;border:0;border-radius:7px;color:var(--mu);font:400 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--graphite);color:var(--ice)}.tabs span{margin-left:auto;font:400 12px var(--mono);color:var(--dim)}
-.leg{background:var(--void);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}.leg:focus-within{border-color:var(--acc)}.leg input{background:none;border:0;padding:0;font:500 32px/1.2 var(--display);font-stretch:108%;box-shadow:none;min-width:0}.leg .r{text-align:right}.leg .b{background:none;border:0;color:var(--mu);font:400 12px var(--mono);cursor:pointer;text-align:right;padding:0}.leg button.b:hover{color:var(--hi)}
-.tok{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:99px;padding:8px 14px 8px 8px;font:500 15px var(--display)}.tok i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6f4ff,#7132f5 55%,#4615c8)}.tok.usd i{background:radial-gradient(circle at 35% 30%,#fff,#b2aebc 60%,#585462)}
-.turn{height:10px;position:relative}.turn button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--graphite);color:var(--hi);font-size:16px;cursor:pointer}.turn button:hover{border-color:var(--acc)}
-.sum{display:grid;gap:9px;margin:16px 4px 0;font:400 12.5px var(--mono);color:var(--mu)}.sum div{display:flex;justify-content:space-between;gap:12px}.sum b{font-weight:400;color:var(--ice);text-align:right}.slip{display:flex;gap:6px}.slip button{background:none;border:1px solid var(--line);border-radius:6px;color:var(--mu);font:inherit;padding:3px 8px;cursor:pointer}.slip button[aria-pressed=true]{border-color:var(--acc);color:var(--ice)}
-@media(max-width:1060px){.lay{grid-template-columns:1fr}.sw{order:-1}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px;align-items:start}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.seg button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--mu);font:400 12px var(--mono);letter-spacing:.06em;padding:10px 14px;cursor:pointer}.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--ice);background:rgba(138,97,255,.08)}
+.flip{display:block;margin:10px auto 0;background:none;border:1px solid var(--line2);border-radius:50%;width:38px;height:38px;color:var(--hi);cursor:pointer;font-size:16px}.flip:hover{background:var(--graphite)}
+.sym{display:flex;align-items:center;gap:10px}.sym .glyph{width:26px;height:26px;border-radius:6px}
+input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box-shadow:none;width:100%}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
 </style></head><body>
 <main class="wrap">
-<section class="hero"><span class="kick">DEX</span><h1>Your key signs.<br><span class="g">The block swaps.</span></h1><p>One pool, tYEW against tUSD, priced by its own reserves. Your browser signs the order with <span class="nb">ML-DSA-44</span>, and the node checks that signature before it touches the pool. Both are testnet coins.</p></section>
-<div class="lay">
- <div class="stack">
-  <div class="kpis" id="st"></div>
-  <div class="card pn"><div class="px"><div><span class="lbl coin">tYEW in tUSD</span><b id="px" data-off="–"></b></div><span class="mono" id="chg"></span></div><div id="ch"></div></div>
-  <div class="card" style="padding:0 6px 6px"><h3 style="padding:20px 12px 8px;font-size:18px">Pool activity</h3><div class="tw"><table><thead><tr><th>What</th><th class="num">In</th><th class="num">Out</th><th>By</th><th class="num">When</th></tr></thead><tbody id="log" data-off="Swaps show up here once a node answers."></tbody></table></div></div>
+<section class="hero"><span class="kick">DEX</span><h1>Swap on Ink.<br><span class="g">Sign post-quantum.</span></h1><p>Pools of ETH and one token, priced by x·y=k. 0.3% of every swap stays in the pool for its liquidity providers, and nothing goes to anyone else. Launchpad tokens open their pool when their curve sells out, with liquidity locked for good.</p></section>
+<div class="notice" id="undeployed" hidden><span><b>The YEW contracts are not deployed on Ink yet.</b> There are no pools. Swaps, liquidity and the pool list read from the DEX contract once it is live.</span></div>
+<div class="cols">
+ <div class="card pn"><h3>Swap</h3>
+  <div class="f"><label class="lbl" for="tok">Token</label><select id="tok" aria-label="Token"><option value="">No pools yet</option></select></div>
+  <div class="f"><label class="lbl" for="amt" id="inl">You pay, in ETH</label><input id="amt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+  <button class="flip" id="flip" aria-label="Swap direction" title="Swap direction">⇅</button>
+  <div class="quote" id="q">Pick a pool and an amount.</div>
+  <div class="f" id="courier"></div>
+  <button class="btn pri full" id="go" style="margin-top:14px">Sign and swap</button><div class="msg" id="msg" role="status"></div>
  </div>
- <div class="card sw">
-  <div class="tabs" role="tablist"><button role="tab" id="t_swap" aria-selected="true">Swap</button><button role="tab" id="t_pool" aria-selected="false">Pool</button><span id="who"></span></div>
-  <form id="swap">
-   <div class="leg"><label class="lbl" for="in">You pay</label><button type="button" class="b" id="balA"></button><input id="in" placeholder="0" inputmode="decimal" autocomplete="off"><span class="tok" id="tokA"></span></div>
-   <div class="turn"><button type="button" id="flip" aria-label="Swap the other way">⇅</button></div>
-   <div class="leg"><label class="lbl" for="out">You get about</label><span class="b" id="balB"></span><input id="out" placeholder="0" readonly><span class="tok" id="tokB"></span></div>
-   <button class="btn pri full" id="go">Swap</button>
-   <div class="sum" id="sum"></div>
-   <div class="sum" style="margin-top:9px"><div><span>Most it may slip</span><span class="slip" id="slip"><button type="button" data-s="0.5">0.5%</button><button type="button" data-s="1" aria-pressed="true">1%</button><button type="button" data-s="3">3%</button></span></div></div>
-  </form>
-  <form id="pool" hidden>
-   <div class="leg"><label class="lbl" for="lq">Add</label><span class="b" id="balL"></span><input id="lq" placeholder="0" inputmode="decimal" autocomplete="off"><span class="tok"><i></i>tYEW</span></div>
-   <p class="msg" id="lqU"></p><button class="btn pri full" id="addb">Add to the pool</button>
-   <div class="sum" id="pos"></div>
-   <div class="row" id="rem"><button type="button" class="btn" data-p="0.25">Take out 25%</button><button type="button" class="btn" data-p="0.5">50%</button><button type="button" class="btn" data-p="1">All</button></div>
-   <p class="msg">Every swap pays 0.3% into the pool, shared by everyone who supplies it.</p>
-  </form>
-  <div class="msg" id="msg" role="status"></div>
+ <div class="card pn"><h3>Liquidity</h3>
+  <div class="seg" id="lt"><button type="button" data-m="add" aria-pressed="true">Add</button><button type="button" data-m="remove" aria-pressed="false">Remove</button></div>
+  <div id="addf">
+   <div class="f"><label class="lbl" for="ltok">Token address, or pick a pool</label><input id="ltok" placeholder="0x…" spellcheck="false" autocomplete="off" list="pl"><datalist id="pl"></datalist></div>
+   <div class="f"><label class="lbl" for="leth">ETH</label><input id="leth" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+   <div class="f"><label class="lbl" for="ltk" id="ltkl">Tokens, at most</label><input id="ltk" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+  </div>
+  <div id="remf" hidden>
+   <div class="f"><label class="lbl" for="rtok">Pool</label><select id="rtok"></select></div>
+   <div class="f"><label class="lbl" for="rpct">Share of your liquidity to take out: <span class="hi" id="rpv">100%</span></label><input type="range" id="rpct" min="1" max="100" value="100"></div>
+  </div>
+  <div class="quote" id="lq">Adding at a pool's price takes the ETH and the matching tokens; any ETH it does not need comes back.</div>
+  <div class="f" id="lcourier"></div>
+  <button class="btn pri full" id="lgo" style="margin-top:14px">Sign and add</button><div class="msg" id="lmsg" role="status"></div>
  </div>
 </div>
+<h2 class="sec" style="margin-top:46px">Pools</h2>
+<div class="card" style="margin-top:14px"><div class="tw"><table><thead><tr><th>Token</th><th class="num">ETH</th><th class="num">Tokens</th><th class="num">Price, ETH</th><th class="num">Locked</th><th class="num">Yours</th></tr></thead><tbody id="pools"><tr><td colspan="6" class="empty">Pools show up here once the DEX contract is live on Ink.</td></tr></tbody></table></div></div>
 </main>
 <script src="/common.js"></script><script type="module">
-import { wallet, post, canon, CHAIN, FEE } from '/keys.js';
+import { config, deployed, call, rpcBatch, encodeCall, decode, eth, price, formatUnits, parseUnits, isAddress, explain } from '/ink.js';
+import { act, mine, courierSwitch, ERC20, deadline, withSlippage, slippage, glyph, tokenBalance } from '/trade.js';
 shell('/dex');
-const BPS = 30, W = wallet(), tok = (s) => `<i></i>${s}`, val = (id) => +$(id).value.replace(/,/g, '') || 0; let A = null, D = null, side = 'sell', slip = 1, busy = false;
-const pays = () => (side === 'sell' ? 'tYEW' : 'tUSD'), gets = () => (side === 'sell' ? 'tUSD' : 'tYEW');
-// constant product, the same sum the node does: the 0.3% fee stays in the pool
-function quote() { const x = val('in'); if (!D || !(x > 0)) return null; const rin = D.reserves[pays()], rout = D.reserves[gets()], y = x * (1 - BPS / 1e4), out = (y * rout) / (rin + y); return { x, out, impact: Math.max(0, 1 - out / x / (rout / rin)) }; }
-function draw() {
-  $('tokA').innerHTML = tok(pays()); $('tokB').innerHTML = tok(gets()); $('tokA').className = 'tok ' + (side === 'sell' ? '' : 'usd'); $('tokB').className = 'tok ' + (side === 'sell' ? 'usd' : '');
-  $('balA').textContent = A ? `${num(A[pays()])} available, use all` : ''; $('balB').textContent = A ? num(A[gets()]) + ' held' : ''; $('balL').textContent = A ? num(A.tYEW) + ' available' : ''; $('who').textContent = W ? short(W.addr, 9, 4) : 'no wallet';
-  const q = quote(), have = A ? (side === 'sell' ? A.tYEW - FEE : A.tUSD) : 0; $('out').value = q ? num(q.out, 6) : '';
-  $('go').textContent = !W ? 'Make a wallet first' : busy ? 'Signing…' : !q ? 'Enter an amount' : q.x > have ? 'Not enough ' + pays() : 'Sign and swap'; $('go').disabled = busy || (!!W && (!q || q.x > have));
-  $('sum').innerHTML = D ? [['Price', `1 tYEW = ${num(D.price, 6)} tUSD`], ['Price impact', q ? `<span class="${q.impact > 0.03 ? 'bad' : ''}">${(q.impact * 100).toFixed(2)}%</span>` : '…'], ['You get at least', q ? num(q.out * (1 - slip / 100), 6) + ' ' + gets() : '…'], ['Network fee', FEE + ' tYEW']].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('') : '';
-  const x = val('lq'); $('lqU').textContent = D ? `Goes in with ${num(x * D.price)} tUSD, the pool's current ratio.` : ''; $('addb').textContent = W ? 'Add to the pool' : 'Make a wallet first'; $('addb').disabled = busy || (!!W && (!(x > 0) || !A || x + FEE > A.tYEW || x * (D ? D.price : 0) > A.tUSD));
-  const part = A && D && A.lpTotal ? A.lpShares / A.lpTotal : 0; $('rem').hidden = !part; $('pos').innerHTML = part ? `<div><span>Your share</span><b>${(part * 100).toFixed(4)}%</b></div><div><span>Worth now</span><b>${num(D.reserves.tYEW * part)} tYEW and ${num(D.reserves.tUSD * part)} tUSD</b></div>` : '';
+const C = await config(), live = deployed(C), ONE = 10n ** 18n;
+const say = (id, t, c = '') => { $(id).className = 'msg ' + c; $(id).textContent = t; };
+let pools = [], me = null, buying = true, mode = 'add', seq = 0, lseq = 0;
+$('undeployed').hidden = live; for (const id of ['go', 'lgo', 'amt', 'tok', 'ltok', 'leth', 'ltk']) $(id).disabled = !live;
+
+const dex = (sig, args = []) => call(C.dex, encodeCall(sig, args));
+const word = (r) => (r instanceof Error || !r || r === '0x' ? null : r);
+function text(r) { // symbol() as a string, or as bytes32 from older tokens
+  const h = word(r); if (!h) return null;
+  try { return decode(['string'], h)[0]; } catch { try { return new TextDecoder().decode(Uint8Array.from(h.slice(2, 66).match(/../g).map((x) => parseInt(x, 16)))).replace(/\0+$/, ''); } catch { return null; } }
 }
-async function send(op) { if (busy || !A) return; busy = true; draw(); $('msg').className = 'msg'; $('msg').textContent = 'Signing in your browser…'; await new Promise((r) => setTimeout(r, 20));
-  const b = { side: '', ...op, from: W.addr, dnonce: A.dnonce }, sig = W.sign(canon({ amount: b.amount, chain: CHAIN, dnonce: b.dnonce, fee: FEE, from: b.from, kind: b.kind, minOut: b.minOut, side: b.side })), r = await post('/api/dex', { ...b, pub: W.pub, sig }); busy = false;
-  $('msg').className = 'msg ' + (r.error ? 'bad' : 'okc'); if (r.error) $('msg').textContent = r.error; else { $('msg').innerHTML = `${num(r.inAmt)} ${esc(r.inSym)} in, ${num(r.out)} ${esc(r.outSym)} out. <a class="l" href="/explorer/tx/${esc(r.hash)}">${esc(short(r.hash))}</a> is in the next block.`; $('in').value = $('lq').value = ''; } await load().catch(() => {}); draw(); }
-$('swap').onsubmit = (e) => { e.preventDefault(); if (!W) return (location.href = '/wallet'); const q = quote(); if (q) send({ kind: 'swap', side, amount: q.x, minOut: +(q.out * (1 - slip / 100)).toFixed(8) }); };
-$('pool').onsubmit = (e) => { e.preventDefault(); if (!W) return (location.href = '/wallet'); const x = val('lq'); if (x > 0) send({ kind: 'add', amount: x, minOut: +(x * D.price * 1.01).toFixed(8) }); };
-$('rem').onclick = (e) => { const p = +e.target.dataset.p; if (p) send({ kind: 'remove', amount: p === 1 ? A.lpShares : +(A.lpShares * p).toFixed(8), minOut: 0 }); };
-$('flip').onclick = () => { side = side === 'sell' ? 'buy' : 'sell'; $('in').value = ''; draw(); };
-$('balA').onclick = () => { if (A) { $('in').value = side === 'sell' ? Math.max(0, Math.floor((A.tYEW - FEE) * 1e4) / 1e4) : Math.floor(A.tUSD * 1e4) / 1e4; draw(); } };
-$('slip').onclick = (e) => { const s = +e.target.dataset.s; if (!s) return; slip = s; for (const b of $('slip').children) b.setAttribute('aria-pressed', +b.dataset.s === s); draw(); };
-for (const t of ['swap', 'pool']) $('t_' + t).onclick = () => { for (const o of ['swap', 'pool']) { $(o).hidden = o !== t; $('t_' + o).setAttribute('aria-selected', o === t); } };
-$('in').oninput = $('lq').oninput = draw;
-const WHAT = { buy: ['Bought tYEW', 'okc'], sell: ['Sold tYEW', 'bad'], add: ['Added', 'hi'], remove: ['Took out', 'mu'] };
-async function load() { const [d, a] = await Promise.all([api('/api/dex'), W ? api('/api/dex/account/' + W.addr) : null]); if (!d) return; D = d; A = a; const c = d.change24h * 100;
-  $('px').textContent = num(d.price, 6); $('chg').className = 'mono ' + (c >= 0 ? 'okc' : 'bad'); $('chg').textContent = `${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(2)}% in 24h`;
-  $('st').innerHTML = kpis([['In the pool', num(d.tvl, 0) + ' tUSD'], ['Traded in 24h', num(d.volume24h, 0) + ' tUSD'], ['Swap fee', '0.3%'], ['Signed with', 'ML-DSA-44']]);
-  $('log').innerHTML = d.swaps.length ? d.swaps.slice(0, 12).map((s) => { const [w, cl] = WHAT[s.side] || [esc(s.side), '']; return `<tr><td class="${cl}">${w}</td><td class="num">${num(s.inAmt)} ${esc(s.inSym)}</td><td class="num">${num(s.out)} ${esc(s.outSym)}</td><td><a href="/explorer/account/${esc(s.from)}">${esc(short(s.from, 7, 4))}</a></td><td class="num dim">${ago(s.at)}</td></tr>`; }).join('') : '<tr><td colspan="5" class="empty">No swaps yet.</td></tr>';
-  lineChart($('ch'), d.hist.length ? d.hist : [[Date.now(), d.price]], (v) => num(v, 6)); draw(); }
-draw(); every(5000, load);
+async function load() {
+  if (!live) return;
+  const n = Number(decode(['uint256'], await dex('poolCount()'))[0]), rows = [];
+  for (let i = 0; i < n; i += 100) rows.push(...decode(['(address,uint256,uint256,uint256,uint256)[]'], await dex('page(uint256,uint256)', [BigInt(i), 100n]))[0]);
+  me = await mine().catch(() => null);
+  const asks = rows.flatMap(([t]) => [['eth_call', [{ to: t, data: encodeCall('symbol()') }, 'latest']], ['eth_call', [{ to: t, data: encodeCall('decimals()') }, 'latest']], ...(me ? [['eth_call', [{ to: C.dex, data: encodeCall('sharesOf(address,address)', [t, me.chain.address]) }, 'latest']]] : [])]);
+  const got = await rpcBatch(asks), per = me ? 3 : 2;
+  pools = rows.map(([token, e, tk, shares, locked], i) => { const sym = text(got[i * per]), dec = word(got[i * per + 1]); return { token, eth: e, tokens: tk, shares, locked, symbol: (sym || '').replace(/[^\x20-\x7e]/g, '').slice(0, 12) || short(token, 6, 4), decimals: dec ? Number(BigInt(dec)) : 18, mine: me && word(got[i * per + 2]) ? BigInt(got[i * per + 2]) : 0n }; });
+  draw();
+}
+const priceOf = (p) => (p.tokens ? (p.eth * 10n ** BigInt(p.decimals)) / p.tokens : 0n);
+function draw() {
+  const cur = $('tok').value;
+  $('tok').innerHTML = pools.length ? pools.map((p) => `<option value="${p.token}">$${esc(p.symbol)} · ${short(p.token, 6, 4)}</option>`).join('') : '<option value="">No pools yet</option>';
+  const deep = /^\/dex\/(0x[0-9a-fA-F]{40})$/.exec(location.pathname), want = (cur || (deep && deep[1].toLowerCase()) || '');
+  if (deep && !$('ltok').value) $('ltok').value = deep[1].toLowerCase();
+  if (pools.some((p) => p.token === want)) $('tok').value = want;
+  $('pl').innerHTML = pools.map((p) => `<option value="${p.token}">$${esc(p.symbol)}</option>`).join('');
+  const rc = $('rtok').value; $('rtok').innerHTML = pools.filter((p) => p.mine > 0n).map((p) => `<option value="${p.token}">$${esc(p.symbol)}</option>`).join('') || '<option value="">You have no liquidity</option>'; if ([...$('rtok').options].some((o) => o.value === rc)) $('rtok').value = rc;
+  $('pools').innerHTML = pools.length ? pools.map((p) => `<tr><td><a class="sym" href="/dex/${p.token}">${glyph(p.token, 26)}<span>$${esc(p.symbol)}</span></a></td><td class="num">${eth(p.eth, 4)}</td><td class="num">${formatUnits(p.tokens, p.decimals, 0)}</td><td class="num">${price(priceOf(p))}</td><td class="num">${p.shares ? (Number((p.locked * 10000n) / p.shares) / 100).toFixed(2) + '%' : '–'}</td><td class="num">${p.mine && p.shares ? (Number((p.mine * 10000n) / p.shares) / 100).toFixed(2) + '%' : '–'}</td></tr>`).join('') : `<tr><td colspan="6" class="empty">${live ? 'No pools yet. Launchpad tokens open theirs at graduation; anyone can open a pool for any other token.' : 'Pools show up here once the DEX contract is live on Ink.'}</td></tr>`;
+  quote(); lquote();
+}
+const pool = () => pools.find((p) => p.token === $('tok').value);
+
+// ---------- swap ----------
+$('flip').onclick = () => { buying = !buying; $('amt').value = ''; quote(); };
+$('tok').onchange = $('amt').oninput = () => quote();
+async function quote() {
+  const p = pool(), s = ++seq;
+  $('inl').textContent = buying ? 'You pay, in ETH' : `You pay, in $${p ? p.symbol : 'tokens'}`; $('go').textContent = buying ? 'Sign and buy' : 'Sign and sell';
+  if (!p) { $('q').textContent = live ? 'There are no pools yet.' : 'Pick a pool and an amount.'; return; }
+  let a; try { a = $('amt').value.trim() ? parseUnits($('amt').value, buying ? 18 : p.decimals) : 0n; } catch (e) { $('q').textContent = e.message; return; }
+  if (!a) { $('q').innerHTML = `1 $${esc(p.symbol)} ≈ <b>${price(priceOf(p))} ETH</b>. Slippage limit ${slippage() / 100}%.`; return; }
+  try {
+    const out = decode(['uint256'], await dex('quote(address,bool,uint256)', [p.token, buying, a]))[0]; if (s !== seq) return;
+    const before = Number(priceOf(p)), after = buying ? Number(((p.eth + a) * 10n ** BigInt(p.decimals)) / (p.tokens - out || 1n)) : Number(((p.eth - out) * 10n ** BigInt(p.decimals)) / (p.tokens + a)), impact = before ? Math.abs(after - before) / before * 100 : 0;
+    p.q = out; $('q').innerHTML = `You get about <b>${buying ? formatUnits(out, p.decimals, 4) + ' $' + esc(p.symbol) : eth(out, 6) + ' ETH'}</b>. Price moves ${impact.toFixed(2)}%. 0.3% stays in the pool. If the price moves more than ${slippage() / 100}% first, nothing trades.`;
+  } catch (e) { if (s === seq) $('q').textContent = e.message; }
+}
+$('go').onclick = async () => {
+  const p = pool(); if (!p) return say('msg', 'Pick a pool.', 'bad');
+  let a; try { a = parseUnits($('amt').value, buying ? 18 : p.decimals); } catch (e) { return say('msg', e.message, 'bad'); } if (!a) return say('msg', 'Enter an amount.', 'bad');
+  await quote(); if (!p.q) return say('msg', 'Nothing to trade at that amount.', 'bad');
+  const min = withSlippage(p.q, slippage()), dl = deadline();
+  const calls = buying ? [{ to: C.dex, value: a, data: encodeCall('buy(address,uint256,uint256)', [p.token, min, dl]) }] : [{ to: p.token, value: 0n, data: ERC20.approve(C.dex, a) }, { to: C.dex, value: 0n, data: encodeCall('sell(address,uint256,uint256,uint256)', [p.token, a, min, dl]) }];
+  $('go').disabled = true;
+  try { const r = await act(calls, (x) => say('msg', x)); $('msg').className = 'msg ' + (r.ok ? 'okc' : 'bad'); $('msg').innerHTML = (r.ok ? 'Swapped. ' : esc(r.reason) + ' ') + (r.hash ? `<a class="hi" href="${C.explorer}/tx/${r.hash}" target="_blank" rel="noopener">See it on Ink</a>` : ''); if (r.ok) $('amt').value = ''; load().catch(() => {}); }
+  catch (e) { say('msg', e.message, 'bad'); } finally { $('go').disabled = false; }
+};
+
+// ---------- liquidity ----------
+$('lt').onclick = (e) => { const m = e.target.dataset.m; if (!m) return; mode = m; for (const b of $('lt').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.m === m); $('addf').hidden = m !== 'add'; $('remf').hidden = m !== 'remove'; $('lgo').textContent = m === 'add' ? 'Sign and add' : 'Sign and remove'; lquote(); };
+for (const id of ['ltok', 'leth', 'ltk']) $(id).oninput = lquote; $('rtok').onchange = lquote; $('rpct').oninput = () => { $('rpv').textContent = $('rpct').value + '%'; lquote(); };
+async function addPlan() {
+  const token = $('ltok').value.trim().toLowerCase(); if (!isAddress(token)) throw new Error('Paste a token address or pick a pool.');
+  const p = pools.find((x) => x.token === token), dec = p ? p.decimals : Number(decode(['uint256'], await call(token, encodeCall('decimals()')))[0]);
+  const e = $('leth').value.trim() ? parseUnits($('leth').value) : 0n;
+  if (p && p.shares) { // an open pool sets the ratio: the tokens follow from the ETH
+    const need = (e * p.tokens + p.eth - 1n) / p.eth, max = need + need / 100n + 1n; // 1% room for the price to move
+    $('ltk').value = formatUnits(max, dec, 2).replace(/,/g, ''); // shown rounded; the batch uses the exact amount $('ltkl').textContent = 'Tokens, at most (set from the pool price)';
+    const minShares = withSlippage((e * p.shares) / p.eth, slippage());
+    return { token, e, max, minShares, text: `Adds about <b>${eth(e, 6)} ETH</b> and <b>${formatUnits(need, dec, 4)} $${esc(p.symbol)}</b> at the pool's price, for about ${(Number((e * 10000n) / (p.eth + e)) / 100).toFixed(2)}% of the pool.` };
+  }
+  $('ltkl').textContent = 'Tokens (you set the first price)';
+  if (decode(['bool'], await call(C.launchpad, encodeCall('reserved(address)', [token])))[0]) throw new Error('This token is still on its launch curve. Its pool opens by itself when the curve sells out.');
+  const max = $('ltk').value.trim() ? parseUnits($('ltk').value, dec) : 0n;
+  return { token, e, max, minShares: 1n, text: e && max ? `Opens a new pool at <b>${(Number(e) / Number(max) * 10 ** (dec - 18)).toPrecision(4)} ETH</b> per token. 1,000 shares are locked for good so the pool can never be emptied to zero.` : 'A new pool: you set the first price with the ETH and tokens you put in.' };
+}
+async function lquote() {
+  const s = ++lseq;
+  try {
+    if (mode === 'add') { const plan = await addPlan(); if (s === lseq) { $('lq').className = 'quote'; $('lq').innerHTML = plan.text; } return; }
+    const p = pools.find((x) => x.token === $('rtok').value); if (!p || !p.mine) { $('lq').textContent = 'You have no liquidity to take out.'; return; }
+    const sh = (p.mine * BigInt($('rpct').value)) / 100n; $('lq').className = 'quote'; $('lq').innerHTML = `Takes out about <b>${eth((p.eth * sh) / p.shares, 6)} ETH</b> and <b>${formatUnits((p.tokens * sh) / p.shares, p.decimals, 4)} $${esc(p.symbol)}</b>.`;
+  } catch (e) { if (s === lseq) { $('lq').className = 'quote'; $('lq').textContent = explain(e.data) || e.message; } }
+}
+$('lgo').onclick = async () => {
+  $('lgo').disabled = true;
+  try {
+    let calls;
+    if (mode === 'add') {
+      const plan = await addPlan(); if (!plan.e || !plan.max) throw new Error('Enter the ETH and the tokens.');
+      calls = [{ to: plan.token, value: 0n, data: ERC20.approve(C.dex, plan.max) }, { to: C.dex, value: plan.e, data: encodeCall('addLiquidity(address,uint256,uint256,uint256)', [plan.token, plan.max, plan.minShares, deadline()]) }];
+    } else {
+      const p = pools.find((x) => x.token === $('rtok').value); if (!p || !p.mine) throw new Error('You have no liquidity to take out.');
+      const sh = (p.mine * BigInt($('rpct').value)) / 100n;
+      calls = [{ to: C.dex, value: 0n, data: encodeCall('removeLiquidity(address,uint256,uint256,uint256,uint256)', [p.token, sh, withSlippage((p.eth * sh) / p.shares, slippage()), withSlippage((p.tokens * sh) / p.shares, slippage()), deadline()]) }];
+    }
+    const r = await act(calls, (x) => say('lmsg', x)); $('lmsg').className = 'msg ' + (r.ok ? 'okc' : 'bad'); $('lmsg').innerHTML = (r.ok ? 'Done. ' : esc(r.reason) + ' ') + (r.hash ? `<a class="hi" href="${C.explorer}/tx/${r.hash}" target="_blank" rel="noopener">See it on Ink</a>` : ''); load().catch(() => {});
+  } catch (e) { say('lmsg', explain(e.data) || e.message, 'bad'); } finally { $('lgo').disabled = false; }
+};
+if (live) { courierSwitch($('courier')); courierSwitch($('lcourier')); }
+await load().catch((e) => { $('pools').innerHTML = `<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`; });
+setInterval(() => document.hidden || (live && load().catch(() => {})), 15000);
 </script></body></html>

@@ -1,6 +1,6 @@
-// The little of Ink a YEW node needs, by hand: keccak-256, secp256k1 public key recovery for personal_sign,
-// EIP-1271 for contract wallets, and read-only JSON-RPC. Elliptic curves appear here and nowhere else: only to check the
-// wallet a holder is moving away from. Nothing on the YEW chain itself is ever signed with one.
+// keccak-256 and secp256k1 by hand, plus personal_sign recovery, EIP-1271 and read-only token balances on Ink. The
+// relay's gas key signs with this curve code (sender.js), and that key can only pay: nothing that moves funds out of a
+// YEW account is ever signed with an elliptic curve.
 'use strict';
 
 // ---------- keccak-256 ----------

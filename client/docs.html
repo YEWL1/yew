@@ -1,76 +1,166 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Docs · YEW</title><meta name="description" content="How YEW works: keys, addresses, payments, blocks, fees and the node API.">
-<meta property="og:title" content="YEW docs"><meta property="og:description" content="Keys, addresses, payments, blocks, fees and the node API."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<title>Docs · YEW</title><meta name="description" content="How YEW works: post-quantum accounts, the launchpad and the DEX on Ink, the relay, the contracts and their limits.">
+<meta property="og:title" content="YEW docs"><meta property="og:description" content="Post-quantum accounts, a launchpad and a DEX on Ink: how each part works, what it signs and where its limits are."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
 <style>
 .doc{display:grid;grid-template-columns:210px minmax(0,780px);gap:70px;justify-content:center}.toc{position:sticky;top:120px;align-self:start;display:grid;gap:2px}.toc a{font:400 13px var(--mono);color:var(--mu);padding:8px 0 8px 14px;border-left:1px solid var(--line)}.toc a:hover,.toc a.on{color:var(--ice);border-color:var(--acc)}
 article h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;margin-bottom:20px}article h2{font-size:27px;margin:60px 0 14px;scroll-margin-top:110px}article p,article li{color:var(--mu);font-size:16px;line-height:1.78;margin-top:12px}article ul{padding-left:20px}article b{color:var(--ice);font-weight:400}article a{color:var(--hi);text-decoration:underline;text-decoration-color:var(--lo);text-underline-offset:3px}article table{margin-top:20px}article .tw{margin-top:8px}
+#addrs .ad{margin-top:6px}#addrs div{margin-top:14px}
 @media(max-width:900px){.doc{grid-template-columns:minmax(0,1fr);gap:24px}.toc{position:static;display:flex;flex-wrap:wrap;gap:6px 18px}.toc a{border:0;padding:4px 0}}
 </style></head><body>
 <main class="wrap"><div class="doc">
-<nav class="toc" aria-label="On this page"><a href="#start">Start here</a><a href="#why">Why it exists</a><a href="#keys">Keys and hashes</a><a href="#address">Addresses</a><a href="#sdk">In your own app</a><a href="#payments">Payments</a><a href="#blocks">Blocks</a><a href="#earn">Rewards and fees</a><a href="#coins">tYEW and $YEW</a><a href="#api">Node API</a><a href="#limits">Limits today</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#start">Start here</a><a href="#why">Why it exists</a><a href="#accounts">Accounts</a><a href="#signing">What gets signed</a><a href="#rules">The account's rules</a><a href="#keys">Keys in your browser</a><a href="#gas">Who pays the gas</a><a href="#launchpad">Launchpad</a><a href="#dex">DEX</a><a href="#fees">Fees</a><a href="#cost">Gas, measured</a><a href="#contracts">Contracts</a><a href="#api">Site API</a><a href="#sdk">ML-DSA in your app</a><a href="#limits">Limits</a></nav>
 <article>
 <h1 id="start">How YEW works</h1>
-<p>YEW is a layer 1 that signs everything with lattice cryptography. Accounts, blocks and validator votes all use ML-DSA, the signature standard NIST published as FIPS 204 in August 2024. Nothing on the chain is secured by an elliptic curve.</p>
-<p>The fastest way in is the <a href="/wallet">wallet</a>: <span data-net="make a key, claim test coins, send some.">make a key and write down its backup.</span> To see a signature up close, try the <a href="/lab">signature lab</a>.</p>
+<p>YEW is three sets of contracts on Ink, the Ethereum layer 2 with chain id 57073, and a website that uses them. Your <b>account</b> is a contract that moves funds only on a hash-based one-time signature it checks itself. The <b>launchpad</b> sells fixed-supply tokens on an ETH bonding curve. The <b>DEX</b> runs constant-product ETH pools, and every launchpad token ends up in one with its liquidity locked.</p>
+<p>The quickest way in: make an account on the <a href="/wallet">wallet page</a>, then <a href="/launchpad">launch</a> or <a href="/dex">swap</a>. <span id="state">The contracts are not deployed on Ink yet; the wallet can already make your keys and their backup.</span></p>
 
 <h2 id="why">Why it exists</h2>
-<p>Bitcoin, Ethereum and Ink sign with secp256k1. Solana signs with Ed25519. Both rest on the same kind of problem, and Shor's algorithm solves that problem on a large enough quantum computer. No such machine exists today.</p>
-<p>The trouble is timing. A public key that was shown once stays on chain, so it can be attacked whenever the machine arrives. Changing a live network means a fork, room for bigger signatures, and every holder moving in time. NIST's transition plan, IR 8547, came out in October 2026: it deprecates these signatures after 2030 and stops allowing them after 2035. YEW starts on the other side of that change.</p>
+<p>Ordinary Ink, Ethereum and Bitcoin wallets sign with secp256k1, an elliptic curve. Shor's algorithm breaks elliptic curves on a large enough quantum computer. No such machine exists today, but a public key that was shown once stays on chain for good, so it can be attacked whenever one arrives. NIST's transition plan, IR 8547, deprecates these signatures after 2030 and disallows them after 2035.</p>
+<p>A YEW account skips the curve. What authorises a payment is a Winternitz one-time signature built from keccak-256, checked by the account contract on Ink. No quantum algorithm is known that breaks a hash function the way Shor breaks a curve.</p>
 
-<h2 id="keys">Keys and hashes</h2>
-<div class="tw"><table><thead><tr><th>Used for</th><th>Scheme</th><th class="num">Public key</th><th class="num">Signature</th><th class="num">NIST level</th></tr></thead><tbody><tr><td>Payments and apps</td><td class="nb">ML-DSA-44</td><td class="num">1,312 B</td><td class="num">2,420 B</td><td class="num">2</td></tr><tr><td>Blocks and votes</td><td class="nb">ML-DSA-65</td><td class="num">1,952 B</td><td class="num">3,309 B</td><td class="num">3</td></tr><tr><td>Hashes and addresses</td><td class="nb">SHA3-256</td><td class="num">none</td><td class="num">32 B</td><td class="num">2</td></tr></tbody></table></div>
-<p>The browser signs with <b>@noble/post-quantum</b>, an open-source library that has not been independently audited. It writes standard FIPS 204 keys and signatures, so any other implementation can check them. Signing mixes in 32 fresh random bytes each time.</p>
+<h2 id="accounts">Accounts</h2>
+<div class="tw"><table><thead><tr><th>Part</th><th>What it is</th></tr></thead><tbody>
+<tr><td>Signature scheme</td><td>Winternitz one-time signatures (WOTS), w = 16: 64 message digits and 3 checksum digits, 67 hash chains of 15 steps</td></tr>
+<tr><td>Key set</td><td>1,024 one-time keys under one Merkle root (a tree 10 levels high). The account stores the root.</td></tr>
+<tr><td>Hash</td><td>keccak-256 everywhere, with every input tagged by its set, key, chain and step</td></tr>
+<tr><td>Signature</td><td>67 chain values and 10 path hashes of 32 bytes: 2,464 B</td></tr>
+<tr><td>Address</td><td>CREATE2 from the factory, with the first root and the seed as salt: known before the account exists, so it can receive ETH and tokens first</td></tr>
+</tbody></table></div>
+<p>The account opens with its first batch: the factory deploys it and runs the batch in the same transaction. There is no owner, no admin key, no upgrade and no recovery path around the signature.</p>
 
-<h2 id="address">Addresses</h2>
-<pre class="code">seed     32 random bytes, kept in your browser
-key pair ML-DSA-44, derived from the seed
-address  "yew1" + first 20 bytes of SHA3-256(public key), in hex</pre>
-<p>The seed is the whole wallet. The <a href="/wallet">wallet page</a> shows it once you ask, and restores from it.</p>
+<h2 id="signing">What gets signed</h2>
+<pre class="code">calls     = [ { to, value, data }, … ]           1 to 10 calls, run in order
+callsHash = keccak256( abi.encode(to, value, keccak256(data)) of each call, joined )
+digest    = keccak256( abi.encode( keccak256("YEW account batch v1"),
+              chainid, account, epoch, key, nonce, deadline, gas, callsHash ) )</pre>
+<p>So a signature is good for one chain, one account, one key set and key, one nonce, until one deadline, with one amount of gas for the batch, and for exactly these calls and their data. Nothing else can be swapped in.</p>
+<p>To check it, the account walks each of the 67 chain values the rest of the way up its chain, hashes the 67 ends into the key's leaf, and climbs the 10 path hashes. If it reaches the stored root, the key signed this digest.</p>
 
-<h2 id="sdk">In your own app</h2>
+<h2 id="rules">The account's rules</h2>
+<ul>
+<li><b>Keys go forward only.</b> The account remembers the next unused key; anything below it is refused.</li>
+<li><b>A batch that runs spends its key and its nonce.</b> The account logs <b>Executed</b>.</li>
+<li><b>A batch that fails spends nothing.</b> If any call fails, the whole transaction fails: nothing moves, the key and the nonce stay unspent, and the same signature can land later. Whoever carries a batch cannot make it fail and burn your key.</li>
+<li><b>A late or stale batch is skipped.</b> If its deadline passed or its nonce was already used, nothing runs, its key is marked spent (it was shown) and the nonce stays. A nonce from the future is refused.</li>
+<li><b>Enough gas or nothing.</b> Before the batch runs, the account checks that it will get the gas it was signed with. If the sender sent too little, the transaction fails and nothing is spent.</li>
+<li><b>The last key only installs the next set.</b> Key 1,023 of each set can sign one thing: the next root. It installs it directly, whatever gas it was signed with. The zero root and the current root are refused.</li>
+<li><b>No reentry.</b> A batch cannot call back into the account while it runs.</li>
+<li>Failure reasons are cut to 256 bytes, so a batch cannot make its carrier pay for a huge error.</li>
+</ul>
+
+<h2 id="keys">Keys in your browser</h2>
+<pre class="code">secret     32 random bytes: the whole backup (64 hex characters)
+per chain  k    = keccak256(secret ‖ "YEW account keys" ‖ chainId)
+chain c    sk   = keccak256(k ‖ epoch ‖ key ‖ c ‖ "sk")
+seed            = keccak256(k ‖ "seed")</pre>
+<p>Making a key set takes about a million hashes, a few seconds in a browser tab, and the set is kept in that browser. One secret makes different keys on every chain.</p>
+<p>The browser never signs twice with one key: it moves past a key before the signature leaves the page, even if sending then fails. A copy restored from the secret cannot know what another copy signed, so its first signature skips 16 keys past the last one Ink has seen. Keep one copy in use at a time.</p>
+
+<h2 id="gas">Who pays the gas</h2>
+<p>Any address can carry a signed batch to Ink and pay its gas; the account does not care who sends it. The site offers two carriers.</p>
+<ul><li><b>The YEW relay</b> pays the gas for you. It runs the batch against Ink first and only sends batches that will run. It has limits: 30 batches an hour from one IP address, 60 an hour for one account, and a daily gas budget.</li><li><b>Your own browser wallet</b> (MetaMask, Rabby…) sends the same signed batch and pays in ETH.</li></ul>
+<p>Either way the gas payer signs with an ordinary key, and that key can only pay. It cannot authorise anything in your account.</p>
+
+<h2 id="launchpad">Launchpad</h2>
+<div class="tw"><table><tbody>
+<tr><td>Token</td><td>1,000,000,000 supply, 18 decimals, made by the launchpad. No owner, no mint, no pause.</td></tr>
+<tr><td>On the curve</td><td>800,000,000, sold for ETH</td></tr>
+<tr><td>Kept for the pool</td><td>200,000,000</td></tr>
+<tr><td>Curve</td><td>x·y = k with 3 ETH and 1,066,666,666.67 tokens of virtual reserves</td></tr>
+<tr><td>Start price</td><td>0.0000000028125 ETH a token</td></tr>
+<tr><td>Sells out at</td><td>9 ETH raised; last price 0.000000045 ETH, a 45 ETH value for the whole supply</td></tr>
+<tr><td>Fee</td><td>1% of the ETH in each trade, charged once: half to the creator, half to the YEW treasury</td></tr>
+</tbody></table></div>
+<ul>
+<li>Names are 1 to 32 plain characters, tickers 1 to 10 letters or digits, and the description at most 280 bytes, stored on Ink.</li>
+<li>The launch and the creator's first buy go in one transaction, so nobody can buy before the creator.</li>
+<li>Every buy and sell has a minimum out and a deadline.</li>
+<li>The last buy fills only what is left on the curve and sends the rest of its ETH back. In the same transaction the token graduates: the 9 ETH and the 200,000,000 tokens open its DEX pool at the curve's last price, and that pool's shares belong to no address, for good.</li>
+<li>Fees wait in the launchpad until the creator or the treasury collects them. Nothing is pushed, so nobody can block a trade by refusing ETH.</li>
+<li>The treasury is itself a YEW account. Its address is fixed when the launchpad is deployed and cannot change.</li>
+</ul>
+
+<h2 id="dex">DEX</h2>
+<ul>
+<li>Pools of ETH and one token, priced by x·y = k. 0.3% of every swap stays in the pool for its liquidity providers. There is no protocol fee.</li>
+<li>The first deposit into a pool mints √(ETH × tokens) shares and locks 1,000 of them forever, so a pool is never empty and its share price cannot be inflated from a single share.</li>
+<li>The DEX counts its own reserves. ETH or tokens sent to it directly change no price and no share.</li>
+<li>It credits the tokens that actually arrive, so a token that takes a fee on transfer is credited what it delivers. Tokens whose balances change by themselves (rebasing) do not fit a pool.</li>
+<li>A launchpad token's pool is reserved for the launchpad until the token graduates. Nobody can open it early or set its price.</li>
+<li>Anyone can open a pool for any other token. Every swap and liquidity change has a minimum and a deadline.</li>
+</ul>
+
+<h2 id="fees">Fees</h2>
+<div class="tw"><table><thead><tr><th>Where</th><th>Fee</th><th>Goes to</th></tr></thead><tbody>
+<tr><td>Launchpad trade</td><td class="num">1%</td><td>half the creator, half the treasury</td></tr>
+<tr><td>DEX swap</td><td class="num">0.3%</td><td>the pool's liquidity providers</td></tr>
+<tr><td>Account</td><td class="num">0</td><td>none</td></tr>
+<tr><td>Relay</td><td class="num">0</td><td>none; it pays the gas within its limits</td></tr>
+</tbody></table></div>
+<p>The fees are written into the contracts and nobody can change them.</p>
+
+<h2 id="cost">Gas, measured</h2>
+<p>From the end-to-end test on a copy of Ink (block 64,507,130), each step signed by a YEW account. At that block's base fee the test's eleven steps cost about 0.0000019 ETH together, L1 data fee included; the usual 0.001 gwei tip adds about 0.0000056 ETH.</p>
+<div class="tw"><table><thead><tr><th>Step</th><th class="num">Gas</th></tr></thead><tbody>
+<tr><td>Open an account, launch a token and buy 0.1 ETH of it</td><td class="num">1,924,078</td></tr>
+<tr><td>Open an account and buy 1 ETH on a curve</td><td class="num">1,345,363</td></tr>
+<tr><td>Approve and sell, in one batch</td><td class="num">263,339</td></tr>
+<tr><td>Sell out a curve: partial fill, refund and graduation</td><td class="num">453,489</td></tr>
+<tr><td>DEX buy</td><td class="num">214,684</td></tr>
+<tr><td>Approve and add liquidity</td><td class="num">267,339</td></tr>
+<tr><td>Send ETH out of the account</td><td class="num">210,154</td></tr>
+</tbody></table></div>
+<p>Before picking the scheme we measured two account designs on the same copy of Ink: a Falcon-512 (lattice) account took 2,052,644 gas for one payment, of which 1,891,952 was checking the signature. The hash-based account took 238,805 for a 0.01 ETH payment, about 8.6 times less.</p>
+
+<h2 id="contracts">Contracts</h2>
+<div id="addrs"><p>Not deployed on Ink yet. When they are, their addresses appear here, read from the deployment file.</p></div>
+<p>The source and the tests are in <a href="https://github.com/YEWL1/yew/tree/main/contracts">contracts/</a> on GitHub: Solidity 0.8.24, Foundry, unit, fuzz and invariant tests, and an end-to-end test on a copy of Ink.</p>
+
+<h2 id="api">Site API</h2>
+<pre class="code">GET  /config.json              chain, contract addresses, relay on or off
+GET  /api/tokens               every launch: creator, trades, volume, last price
+GET  /api/trades?token=0x…     one token's trades, on the curve and the DEX
+GET  /api/pool?token=0x…       one pool's liquidity changes
+GET  /api/activity?who=0x…     one address's trades
+GET  /api/relay                the relay's address, balance and limits
+POST /api/relay                a signed batch for the relay to carry</pre>
+<pre class="code">{ "root0": "0x…", "seed": "0x…",              the account's first root and its seed
+  "calls": [ { "to": "0x…", "value": "0", "data": "0x…" } ],
+  "auth":  { "key": 12, "nonce": 11, "deadline": 1798000000, "gas": 400000 },
+  "sig":   [ 67 × "0x…32 bytes" ], "path": [ 10 × "0x…32 bytes" ] }</pre>
+<p>The index behind the GET routes only reads Ink's logs; the contracts are the record.</p>
+
+<h2 id="sdk">ML-DSA in your own app</h2>
 <pre class="code" id="four">import { wallet, verify } from '/yew.js';
 const me = await wallet();
 const sig = me.sign('hello');
 await verify('hello', me.pub, sig);   // true</pre>
-<p>Four lines in a module script make a key, sign with it and check the result. No node is involved. From another site, import <b id="full" style="overflow-wrap:anywhere">/yew.js</b>. In Node, copy <a href="/yew.js">yew.js</a> and <a href="/vendor/pq.js">vendor/pq.js</a> next to your script and import <b>./yew.js</b>.</p>
-<p><b>me.address</b> is the yew1 address, <b>me.seed</b> is the backup, and <b>wallet(seed)</b> brings the same wallet back.</p>
+<p>yew.js signs and checks ML-DSA (FIPS 204), NIST's main post-quantum signature standard, with the open-source noble library. It is what the <a href="/lab">signature lab</a> runs. From another site, import <b id="full" style="overflow-wrap:anywhere">/yew.js</b>. In Node, copy <a href="/yew.js">yew.js</a> and <a href="/vendor/pq.js">vendor/pq.js</a> next to your script and import <b>./yew.js</b>. <b>me.seed</b> is the backup and <b>wallet(seed)</b> brings the same key back.</p>
+<p>YEW accounts do not use ML-DSA. On Ink, checking an ML-DSA or Falcon signature costs millions of gas; a hash-based signature costs a fraction of that.</p>
 
-<h2 id="payments">Payments</h2>
-<pre class="code">body = { amount, chain: "yew-testnet-1", fee, from, nonce, to }
-sig  = ML-DSA-44 over the body, as JSON with its keys in alphabetical order
-send = body + public key (1,312 B) + sig (2,420 B)</pre>
-<ul><li>The public key has to hash to the <b>from</b> address, and the signature has to check out against the body.</li><li>The <b>nonce</b> has to be the account's next one, so a payment cannot be played twice.</li><li>The <b>chain</b> field ties the signature to this network.</li><li>The fee is 0.001 tYEW, whatever the amount.</li></ul>
-<p>Swaps, vaults and launches are signed the same way, each with its own fields.</p>
-
-<h2 id="blocks">Blocks</h2>
-<p>A block is made every four seconds. Turns to propose go round the validators that are online. The header for the slot is published, each validator works out its hash and signs that hash with ML-DSA-65, and the signatures go into the block.</p>
-<pre class="code">header = { height, prev, proposer, time, txCount, txRoot }
-hash   = SHA3-256(header)
-block  = header + proposer's signature + the other validators' signatures</pre>
-<p>There are four genesis validators. The set is open: stake 500 tYEW and join from a <a href="/node">browser tab</a> or with the <a href="/validators">script</a>. A validator that misses its turn is skipped for that slot, and a genesis validator fills in.</p>
-
-<h2 id="earn">Rewards and fees</h2>
-<ul><li>Proposing a block: 2 tYEW, plus the fees of the transactions in it.</li><li>Signing a block someone else proposed: 0.25 tYEW.</li><li>Swapping on the DEX: 0.3%, kept in the pool for those who supply it.</li><li>Trading on the launchpad: 1%.</li></ul>
-
-<h2 id="coins">tYEW and $YEW</h2>
-<p><b>tYEW</b> is the testnet coin. The faucet gives out 1,000 an hour per address. <b>$YEW</b> is the project's token on Ink, an Ethereum layer 2 (chain id 57073) where gas is paid in ETH. When mainnet starts, $YEW moves one to one into the native coin. The <a href="/migrate">migration page</a> explains how and shows when it opens.</p>
-
-<h2 id="api">Node API</h2>
-<pre class="code">GET  /api/stats               height, validators, totals
-GET  /api/blocks?n=20         newest blocks
-GET  /api/block/&lt;height or hash&gt;
-GET  /api/tx/&lt;hash&gt;
-GET  /api/account/&lt;yew1…&gt;     balance, nonce, recent activity
-POST /api/tx                  a signed payment
-POST /api/faucet              { "address": "yew1…" }
-GET  /api/live                server-sent events, one per block
-POST /rpc                     JSON-RPC 2.0</pre>
-<p>The <a href="/rpc">build page</a> lists the RPC methods, runs them live and shows the SDK.</p>
-
-<h2 id="limits">Limits today</h2>
-<ul><li><span data-net="The testnet is running. Coins on it are for testing, and the chain can be reset.">No public node is running yet. The wallet keys, the signature lab and the scanner work without one; payments and apps need it.</span></li><li>The network starts from four genesis validators run by the project. Until enough others join, it depends on them.</li><li>ML-DSA protects signatures. It does not hide anything: balances and payments are public.</li><li>No known quantum algorithm breaks ML-DSA. That is the state of the research, and research moves.</li><li>An address keeps 160 bits of a hash, which is a lower bar than the signature itself. The <a href="/whitepaper#limits">whitepaper</a> says what that means.</li><li>The code has not had an outside audit.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><b>Ink itself is not quantum-resistant.</b> Its sequencer, its bridge and Ethereum under it sign with elliptic curves. A YEW account protects what the account controls, not the chain it runs on.</li>
+<li><b>The gas payer uses an ordinary key.</b> Whether the relay or your browser wallet pays, that key can only pay; it does not protect anything.</li>
+<li><b>The launchpad and the DEX are open to any address.</b> Ordinary wallets trade there too, with their usual keys.</li>
+<li>One-time keys have to stay one-time. The site never signs twice with a key, but two copies of one secret used at the same time could. Keep one copy in use.</li>
+<li>keccak-256 has no known quantum break. Grover's algorithm speeds up a brute-force search, which leaves about 128 bits of security against preimages.</li>
+<li>A signature from a set's last key has no deadline: it can only install the next set, so there is nothing to time out.</li>
+<li>A token's description is free text from its creator. The site shows it as plain text.</li>
+<li>A token that blocks its own transfers can block withdrawals from its own pool. Launchpad tokens cannot.</li>
+<li>A batch can pass the relay's check and fail a moment later; the relay then pays for one failed transaction. Its rate limits and daily budget bound that.</li>
+<li><b>There is no outside audit.</b> The contracts have unit, fuzz, invariant and fork tests, and an adversarial review by a separate reviewer found three problems (one medium, two low). All three are fixed and covered by tests. That is not an audit.</li>
+</ul>
 </article></div></main>
-<script src="/common.js"></script><script>shell('/docs'); $('full').textContent = siteUrl() + '/yew.js';
+<script src="/common.js"></script><script type="module">
+import { config } from '/ink.js';
+shell('/docs'); $('full').textContent = siteUrl() + '/yew.js';
 const links = [...document.querySelectorAll('.toc a')], spy = () => { let cur = links[0]; for (const a of links) if (document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.3) cur = a; links.forEach((a) => a.classList.toggle('on', a === cur)); }; addEventListener('scroll', spy, { passive: true }); spy();
+const c = await config().catch(() => ({}));
+if (c.deployed) {
+  $('state').textContent = 'The contracts are live on Ink.';
+  const row = ([k, a]) => `<div><span class="lbl">${k}</span><div class="ad"><a href="${c.explorer}/address/${a}" target="_blank" rel="noopener">${a}</a></div></div>`;
+  $('addrs').innerHTML = [['Account factory', c.factory], ['Launchpad', c.launchpad], ['DEX', c.dex], ['Treasury (a YEW account)', c.treasury]].filter(([, a]) => a).map(row).join('');
+}
 </script></body></html>

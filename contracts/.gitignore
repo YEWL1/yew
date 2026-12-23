@@ -1,0 +1,6 @@
+# build output and local runs
+out/
+cache/
+broadcast/
+# deployments to local test chains; ink.json (written by a real deployment) is committed
+deployments/chain-*.json

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Whitepaper · YEW</title><meta name="description" content="Why YEW signs with lattices, how its keys, addresses and payments are built, what that costs, and what it does not solve.">
-<meta property="og:title" content="The YEW whitepaper"><meta property="og:description" content="Why YEW signs with lattices, how its keys and payments are built, what that costs, and what it does not solve."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<title>Whitepaper · YEW</title><meta name="description" content="Why YEW accounts sign with hash-based one-time keys, how the account, launchpad and DEX on Ink are built, what they cost, and what they do not solve.">
+<meta property="og:title" content="The YEW whitepaper"><meta property="og:description" content="Post-quantum accounts, a launchpad and a DEX on Ink: why hash-based keys, how they work, what they cost, and what they do not solve."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
 <style>
 main{padding:104px 12px 0}.tools{display:flex;justify-content:center;margin-bottom:22px}
@@ -14,7 +14,7 @@ main{padding:104px 12px 0}.tools{display:flex;justify-content:center;margin-bott
 .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.big3 div{border-top:1px solid var(--line2);padding-top:12px}.big3 b{display:block;font:500 29px/1.1 var(--display);font-stretch:112%}.big3 span{display:block;font-size:13px;line-height:1.5;color:var(--mu);margin-top:7px}
 .page pre.code{font-size:12.5px}.status{border:1px solid var(--line2);border-radius:8px;padding:13px 16px;margin-top:22px!important;font-size:14px!important;color:var(--ice)!important}
 @media screen and (max-width:820px){.page{padding:34px 20px 24px;min-height:0}.page h2{font-size:27px}.cover canvas{flex:none;height:54vw;max-height:340px}.sz div{grid-template-columns:106px 1fr}.tl li{grid-template-columns:76px 1fr;gap:22px}.tl li:before{left:84px}.tl li:after{left:88px}.big3{grid-template-columns:1fr}.page th,.page td{padding:8px 6px}}
-@media print{:root{--void:#fff;--carbon:#fff;--ice:#120c1b;--head:#120c1b;--mu:#413d4a;--dim:#706d7a;--hi:#4615c8;--lo:#bbb4ff;--acc:#7132f5;--line:#e0dde7;--line2:#bfbbc9;--iron:#fff}@page{size:8.5in 11in;margin:0}header.nav,footer.foot,.nonode,.tools,.toast{display:none!important}main{padding:0}.page{width:8.5in;height:11in;margin:0;border:0;break-after:page;overflow:hidden;padding:.7in .85in .45in}.hd{margin-bottom:22px}.page h2{font-size:29px;margin-bottom:10px}.page h3{font-size:16px;margin-top:19px}.page p,.page li{font-size:13.6px;line-height:1.56;margin-top:8px}.page td{padding:7px 10px}.page table{font-size:12.6px;margin-top:11px}.page .refs li{font-size:11.6px}.cover .st{font-size:22px}.page pre.code{background:#f6f4ff}.g{-webkit-text-fill-color:#4615c8}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{:root{--void:#fff;--carbon:#fff;--ice:#120c1b;--head:#120c1b;--mu:#413d4a;--dim:#706d7a;--hi:#4615c8;--lo:#bbb4ff;--acc:#7132f5;--line:#e0dde7;--line2:#bfbbc9;--iron:#fff}@page{size:8.5in 11in;margin:0}header.nav,footer.foot,.tools,.toast{display:none!important}main{padding:0}.page{width:8.5in;height:11in;margin:0;border:0;break-after:page;overflow:hidden;padding:.7in .85in .45in}.hd{margin-bottom:22px}.page h2{font-size:29px;margin-bottom:10px}.page h3{font-size:16px;margin-top:19px}.page p,.page li{font-size:13.6px;line-height:1.56;margin-top:8px}.page td{padding:7px 10px}.page table{font-size:12.6px;margin-top:11px}.page .refs li{font-size:11.6px}.cover .st{font-size:22px}.page pre.code{background:#f6f4ff}.g{-webkit-text-fill-color:#4615c8}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <main>
 <div class="tools"><button class="btn" id="pr">Print or save as PDF</button></div>
@@ -22,9 +22,9 @@ main{padding:104px 12px 0}.tools{display:flex;justify-content:center;margin-bott
 <section class="page cover">
  <div class="hd" style="border:0"><span>Whitepaper</span><span>December 2026</span></div>
  <canvas id="cv" aria-hidden="true"></canvas>
- <div class="tt"><h1 class="g">YEW</h1><p class="st">A layer 1 that does not rest on elliptic curves.</p>
-  <div class="abs"><h3 style="margin-top:0">Abstract</h3><p>Almost every coin in circulation is guarded by an elliptic-curve signature. Shor's algorithm breaks those on a large enough quantum computer, and a public key that has been shown once cannot be taken back. YEW is a layer 1 designed without them. Accounts sign with ML-DSA-44 and validators with ML-DSA-65, both from NIST FIPS 204, and every hash is SHA3-256. This paper covers why that matters now, how the pieces fit together, what they cost, and what they do not solve.</p>
-  <p class="status" data-net="Status: the testnet is running. Its newest block is in the header of every page on this site.">Status: in development. The browser wallet's keys, the signature lab and the address scanner work today. No public YEW node is running yet.</p></div></div>
+ <div class="tt"><h1 class="g">YEW</h1><p class="st">Post-quantum accounts, a launchpad and a DEX on Ink.</p>
+  <div class="abs"><h3 style="margin-top:0">Abstract</h3><p>Almost every coin in circulation is guarded by an elliptic-curve signature. Shor's algorithm breaks those on a large enough quantum computer, and a public key that has been shown once cannot be taken back. YEW moves the guard into a contract. Each account on Ink is a contract that moves funds only on a Winternitz one-time signature built from keccak-256, one of 1,024 keys under a Merkle root, and it checks that signature itself. A launchpad and a DEX are built to be used from those accounts. This paper covers why that matters now, how the pieces fit, what they cost on Ink, and what they do not solve.</p>
+  <p class="status" id="status">Status: the contracts are written and tested, and not deployed on Ink yet. They have not had an outside audit.</p></div></div>
  <div class="ft"><span>$YEW</span><span class="host"></span></div></section>
 
 <section class="page"><div class="hd"><span>YEW whitepaper</span><span>1. The date</span></div>
@@ -51,86 +51,87 @@ main{padding:104px 12px 0}.tools{display:flex;justify-content:center;margin-bott
   <tr><td>Ethereum</td><td>ECDSA on secp256k1</td><td>After the first transaction</td></tr>
   <tr><td>Ink</td><td>ECDSA on secp256k1</td><td>After the first transaction</td></tr>
   <tr><td>Solana</td><td>Ed25519</td><td>Always, because the address is the public key</td></tr>
-  <tr><td>YEW</td><td><span class="nb">ML-DSA-44</span></td><td>After the first payment, but it is not a curve, so Shor's algorithm does not apply</td></tr></tbody></table></div>
+  <tr><td>YEW account on Ink</td><td><span class="nb">WOTS on keccak-256</span></td><td>Each one-time key shows when it signs, and is never used again. Shor's algorithm does not apply to hashes.</td></tr></tbody></table></div>
  <h3>Copy now, attack later</h3>
  <p>Nobody needs the machine to get started. Every public key on a ledger can be copied today and kept until it is worth attacking. Once a key has been seen, moving the coins is the only fix, and it has to happen before the machine arrives.</p>
  <h3>Hashes are a different story</h3>
- <p>Attacking a hash comes down to searching, and Grover's algorithm makes searching faster, not free: it takes about the square root of the steps.<sup><a href="#r8">8</a></sup> Finding an input for one given 256-bit hash drops from 2<sup>256</sup> tries to about 2<sup>128</sup>, which is still out of reach. So YEW keeps 256-bit hashes and does not need a new kind.</p>
- <h3>The one place a curve appears</h3>
- <p>Nothing on YEW is secured by an elliptic curve. The Lifeboat does read one: it checks a signature from the wallet somebody is leaving, so that the old address can be linked to a new key.</p>
+ <p>Attacking a hash comes down to searching, and Grover's algorithm makes searching faster, not free: it takes about the square root of the steps.<sup><a href="#r8">8</a></sup> Finding an input for one given 256-bit hash drops from 2<sup>256</sup> tries to about 2<sup>128</sup>, which is still out of reach. A signature built from nothing but a 256-bit hash keeps that margin.</p>
+ <h3>Where curves remain</h3>
+ <p>Ink itself signs with curves: its sequencer, its bridge and Ethereum underneath. So does whoever pays the gas to carry a YEW batch. The account contract ignores who pays, so the payer can only pay. What YEW protects is what the account holds.</p>
  <div class="ft"><span class="host"></span><span>3 of 8</span></div></section>
 
 <section class="page"><div class="hd"><span>YEW whitepaper</span><span>3. The signature</span></div>
  <h2>Choosing a signature</h2>
- <p>NIST has finished two general-purpose post-quantum signatures. ML-DSA rests on lattice problems.<sup><a href="#r5">5</a></sup> SLH-DSA rests only on hashes.<sup><a href="#r6">6</a></sup> A third, FN-DSA, also known as Falcon, makes smaller signatures but is not in the October 2026 plan, because its standard was not finished.</p>
- <div class="sz" role="img" aria-label="Signature sizes in bytes: Ed25519 64, ECDSA 65, FN-DSA-512 666, ML-DSA-44 2,420, ML-DSA-65 3,309, SLH-DSA-128s 7,856">
-  <div><span>Ed25519</span><i style="--w:.0081">64</i></div><div><span>ECDSA</span><i style="--w:.0083">65</i></div><div><span>FN-DSA-512</span><i style="--w:.0848">666</i></div><div class="y"><span>ML-DSA-44</span><i style="--w:.308">2,420</i></div><div class="y"><span>ML-DSA-65</span><i style="--w:.4212">3,309</i></div><div><span>SLH-DSA-128s</span><i style="--w:1">7,856</i></div></div>
- <p style="font-size:13px">Signature size in bytes. The two YEW uses are highlighted.</p>
- <p>YEW uses ML-DSA. It is finished, it needs only whole-number arithmetic, and checking it is quick. SLH-DSA would be the more cautious choice, but its smallest signature is 7,856 bytes and slow to make. FN-DSA would be the lighter one, but signing relies on floating-point arithmetic that is hard to get right, and its standard is still open.</p>
- <div class="tw"><table><thead><tr><th>Used for</th><th>Scheme</th><th class="num">Public key</th><th class="num">Signature</th><th class="num">NIST category</th></tr></thead><tbody>
-  <tr><td>Payments and apps</td><td class="nb">ML-DSA-44</td><td class="num">1,312 B</td><td class="num">2,420 B</td><td class="num">2</td></tr>
-  <tr><td>Blocks and votes</td><td class="nb">ML-DSA-65</td><td class="num">1,952 B</td><td class="num">3,309 B</td><td class="num">3</td></tr>
-  <tr><td>Hashes and addresses</td><td class="nb">SHA3-256</td><td class="num">none</td><td class="num">32 B</td><td class="num">2</td></tr></tbody></table></div>
- <p>Validators get the stronger set because there are few of them and each one signs for everybody. Every signature mixes in 32 new random bytes, as FIPS 204 recommends, so signing the same text twice gives two different signatures and both are valid. The <a href="/lab">signature lab</a> shows this live.</p>
+ <p>A contract on Ink can check any signature, but it pays gas for every step. Before writing the account we measured two designs on a copy of Ink, at the same block.</p>
+ <div class="tw"><table><thead><tr><th>Account</th><th>Signature</th><th class="num">Gas for one payment</th></tr></thead><tbody>
+  <tr><td>Falcon-512 (lattice)</td><td class="num">666 B</td><td class="num">2,052,644</td></tr>
+  <tr><td>YEW: Winternitz keys under a Merkle root</td><td class="num">2,464 B</td><td class="num">238,805</td></tr></tbody></table></div>
+ <p>Checking the Falcon signature alone took 1,891,952 gas. The hash-based account does the whole payment in about an eighth of that. ML-DSA, NIST's main standard, has bigger keys and signatures than Falcon, and we did not build a contract to check it.<sup><a href="#r5">5</a></sup> The <a href="/lab">signature lab</a> and the yew.js library use ML-DSA for apps that sign away from a chain.</p>
+ <div class="sz" role="img" aria-label="Signature sizes in bytes: Ed25519 64, ECDSA 65, Falcon-512 666, ML-DSA-44 2,420, YEW 2,464, SLH-DSA-128s 7,856">
+  <div><span>Ed25519</span><i style="--w:.0081">64</i></div><div><span>ECDSA</span><i style="--w:.0083">65</i></div><div><span>Falcon-512</span><i style="--w:.0848">666</i></div><div><span>ML-DSA-44</span><i style="--w:.308">2,420</i></div><div class="y"><span>YEW account</span><i style="--w:.3136">2,464</i></div><div><span>SLH-DSA-128s</span><i style="--w:1">7,856</i></div></div>
+ <p style="font-size:13px">Signature size in bytes. YEW's is highlighted.</p>
+ <h3>Why one-time keys are fine here</h3>
+ <p>A Winternitz key may sign only once,<sup><a href="#r7">7</a></sup> because two signatures from one key give away enough to forge a third. Most hash-based schemes handle that by keeping state, which is hard on a phone or a laptop. A YEW account keeps the state on chain: it remembers the next unused key and refuses anything below it. SLH-DSA avoids state at the price of 7,856-byte signatures and much more hashing.<sup><a href="#r6">6</a></sup> NIST approved stateful hash-based signatures, XMSS and LMS, in SP 800-208.<sup><a href="#r9">9</a></sup> YEW's scheme belongs to the same family with a simpler layout for the EVM; it has not been through that standard.</p>
  <div class="ft"><span class="host"></span><span>4 of 8</span></div></section>
 
 <section class="page"><div class="hd"><span>YEW whitepaper</span><span>4. Accounts</span></div>
- <h2>Accounts and payments</h2>
- <p>A YEW wallet is 32 random bytes. Everything else is worked out from them, on the holder's own device.</p>
- <pre class="code">seed      32 random bytes
-key pair  ML-DSA-44 key generation from the seed
-address   "yew1" + first 20 bytes of SHA3-256(public key), in hex</pre>
+ <h2>The account</h2>
+ <p>A YEW account is a contract at an address fixed by its factory, its first key root and its seed, so it can receive ETH and tokens before it exists. It opens with its first batch. It has no owner, no admin key and no way around the signature.</p>
+ <pre class="code">key set   1,024 Winternitz keys, w = 16: 67 chains of 15 steps
+root      Merkle tree of the 1,024 keys, 10 levels
+sign      digest = keccak256(BATCH, chain id, account, set, key,
+                             nonce, deadline, gas, hash of the calls)
+proof     67 chain values + 10 path hashes = 2,464 bytes</pre>
+ <h3>The rules</h3>
+ <ul><li>Keys only go forward. A batch that runs spends its key and its nonce.</li><li>A batch that fails fails its whole transaction and spends nothing, so whoever carries it cannot burn a key by making it fail.</li><li>A late or stale batch is skipped: nothing runs and its key counts as spent.</li><li>The account checks, before running, that the batch gets the gas it was signed with.</li><li>Key 1,023 only installs the next set of 1,024, directly.</li></ul>
  <h3>An example to check against</h3>
- <pre class="code" id="vector">seed      000102030405060708090a0b0c0d0e0f
+ <pre class="code" id="vector">secret    000102030405060708090a0b0c0d0e0f
           101112131415161718191a1b1c1d1e1f
-hash      373c7bf2cac5bd2a6c35933bab0fa1c9
-          51f22247e1333383fcb618822080373f
-address   yew1373c7bf2cac5bd2a6c35933bab0fa1c951f22247</pre>
- <p>Restore this seed on the <a href="/wallet">wallet page</a>, or feed it to any other FIPS 204 library, and the same address has to come out. Everyone knows this seed, so never keep coins on it.</p>
- <h3>What a payment says</h3>
- <p>A payment is a short piece of JSON with its fields in alphabetical order, so the signer and the checker work on the same bytes.</p>
- <div class="tw"><table><thead><tr><th>Field</th><th>What it is for</th></tr></thead><tbody>
-  <tr><td>to, amount</td><td>Who gets what</td></tr><tr><td>from</td><td>The sender. It has to be the hash of the public key sent along, so nobody can swap in another key.</td></tr><tr><td>nonce</td><td>The sender's running count. It stops a payment from being played twice.</td></tr><tr><td>chain</td><td>Ties the signature to one network</td></tr><tr><td>fee</td><td>What the sender pays to have it included</td></tr></tbody></table></div>
- <p>The browser sends the text, the public key and the signature. The seed and the secret key stay where they were made.</p>
+chain     57073 (Ink)
+seed      9069f98d6b341700b100f7bc5fe43707
+          b9317b2034010d786e9ccc126159c8bd
+root      7e9f4553f8b38a4f9d76ffda46d9ec1c
+          72d2668b6a8b99ad52d60f48cbfbd19e</pre>
+ <p>Restore this secret on the <a href="/wallet">wallet page</a> and its backup file shows the same seed and first root. Everyone knows this secret, so never keep anything in its account.</p>
  <div class="ft"><span class="host"></span><span>5 of 8</span></div></section>
 
-<section class="page"><div class="hd"><span>YEW whitepaper</span><span>5. Blocks</span></div>
- <h2>Blocks and votes</h2>
- <p>Validators take turns proposing a block, one every four seconds. The others check it and sign the hash of the same header with ML-DSA-65. Those signatures are kept with the block, so anyone can see later who vouched for it.</p>
- <p>The network starts from four genesis validators. Anyone can join them by staking test coins, from a <a href="/node">browser tab</a> or from a <a href="/validators">server</a>. The <a href="/docs#blocks">docs</a> cover turns, missed turns and rewards.</p>
- <h3>What a signed block proves</h3>
- <p>The header names the block before it and the hash of the payments inside. Change an old payment and its block's hash changes, then the next one's, and so on to the newest block, and every signature along the way stops matching. The <a href="/explorer">explorer</a> prints the signatures so that this can be checked by hand.</p>
- <h3>What it does not prove</h3>
- <p>A signature shows that a key agreed to a block. It does not show that the person behind the key is honest, or that four keys belong to four different people. That takes many independent validators, which is why the set is open and why a young network deserves caution.</p>
- <h3>Why the votes are signed this way too</h3>
- <p>Protecting only the payments would leave a gap. On a chain whose validators vote with curve signatures, whoever breaks their keys can sign a different history. Ethereum's validators vote with BLS signatures, and Shor's algorithm breaks those as well. On YEW, payments and votes use the same family of signatures.</p>
+<section class="page"><div class="hd"><span>YEW whitepaper</span><span>5. Markets</span></div>
+ <h2>The launchpad and the DEX</h2>
+ <p>Every launchpad token has a fixed supply of 1,000,000,000 with no owner and no mint. 800,000,000 sell on a bonding curve; the other 200,000,000 wait for the pool.</p>
+ <pre class="code">curve     (3 ETH + e) × (V − s) = 3 ETH × V
+          V = 800,000,000² / 600,000,000 ≈ 1,066,666,667
+starts    0.0000000028125 ETH a token
+sells out after 9 ETH, at 0.000000045 ETH: 45 ETH for the supply</pre>
+ <p>V is chosen so that the curve ends at the price of its pool: 9 ETH against 200,000,000 tokens is 0.000000045 ETH a token. The last buy fills only what is left and gets the rest of its ETH back. In the same transaction the launchpad opens the token's pool on the DEX at that price, and the pool's shares belong to no address, for good.</p>
+ <h3>Nobody gets there first</h3>
+ <p>A launchpad token's pool is reserved for the launchpad. Nobody can open it before graduation, and ETH or tokens sent to the DEX early change nothing, because the DEX counts its own reserves instead of reading balances.</p>
+ <h3>The DEX</h3>
+ <p>Each pool holds ETH and one token, priced by x·y = k. 0.3% of every swap stays in the pool for whoever supplied it. The first deposit locks 1,000 shares forever, so no pool can be emptied or have its share price blown up from a single share.</p>
+ <h3>Fees, fixed</h3>
+ <p>1% of the ETH in each curve trade, charged once: half to the token's creator, half to the YEW treasury, which is itself a YEW account. Both collect when they want. The DEX takes nothing for itself. Nobody can change a fee, pause a market, upgrade a contract or take funds out.</p>
  <div class="ft"><span class="host"></span><span>6 of 8</span></div></section>
 
 <section class="page"><div class="hd"><span>YEW whitepaper</span><span>6. The cost</span></div>
  <h2>What it costs</h2>
- <p>Lattice signatures are bigger, and that has to be paid for somewhere. A YEW payment carries 3,732 bytes of key and signature. For the same job Solana carries 96 bytes and Ethereum 65.</p>
- <div class="big3"><div><b>3,732 B</b><span>key and signature in each payment</span></div><div><b>13,236 B</b><span>four validator signatures in each block</span></div><div><b>286 MB</b><span>of those a day, at a block every four seconds</span></div></div>
- <h3>Speed is not the problem</h3>
- <div class="tw"><table><thead><tr><th>Scheme</th><th>Runs in</th><th class="num">Sign</th><th class="num">Check</th></tr></thead><tbody>
-  <tr><td class="nb">ML-DSA-44</td><td>Browser library</td><td class="num">4.3 ms</td><td class="num">1.3 ms</td></tr><tr><td class="nb">ML-DSA-44</td><td>Node.js, built in</td><td class="num">0.64 ms</td><td class="num">0.13 ms</td></tr><tr><td class="nb">ML-DSA-65</td><td>Node.js, built in</td><td class="num">1.03 ms</td><td class="num">0.21 ms</td></tr><tr><td>Ed25519</td><td>Node.js, built in</td><td class="num">0.04 ms</td><td class="num">0.11 ms</td></tr></tbody></table></div>
- <p style="font-size:13px">Median times on one laptop: AMD Ryzen 5 7520U, Node.js 24, one core.</p>
- <p>Checking a lattice signature takes that laptop about as long as checking an Ed25519 one. In four seconds, one core could check some 30,000 payments. Carrying those same payments would take about 112 MB. <b>What limits a lattice chain is moving and storing bytes.</b></p>
- <h3>Why start this way</h3>
- <p>A chain that set its block size, its fees and its archives for 65-byte signatures has to rework all three before it can switch. Starting with the big ones means doing that work once.</p>
+ <p>Hash-based signatures are big, and Ink charges for the bytes as well as the steps. The numbers below come from the end-to-end test on a copy of Ink, block 64,507,130, with every step signed by a YEW account.</p>
+ <div class="big3"><div><b>2,464 B</b><span>signature in each batch</span></div><div><b>238,805</b><span>gas for a 0.01 ETH payment</span></div><div><b>3.7 s</b><span>to make 1,024 keys, about a million hashes</span></div></div>
+ <div class="tw"><table><thead><tr><th>Step</th><th class="num">Gas</th></tr></thead><tbody>
+  <tr><td>Open an account, launch a token, buy 0.1 ETH of it</td><td class="num">1,924,078</td></tr><tr><td>Approve and sell on the curve, one batch</td><td class="num">263,339</td></tr><tr><td>Sell out a curve and open its pool</td><td class="num">453,489</td></tr><tr><td>Buy on the DEX</td><td class="num">214,684</td></tr><tr><td>Send ETH out of the account</td><td class="num">210,154</td></tr></tbody></table></div>
+ <p style="font-size:13px">Key making timed in Node.js 24 on one core of an AMD Ryzen 5 7520U.</p>
+ <p>At that block's base fee, all eleven steps of the test cost about 0.0000019 ETH together, the L1 data fee included; the usual tip adds about 0.0000056 ETH. <b>On Ink, the size of a hash-based signature is cheap.</b> What it asks for is care with state: a key must never sign twice, and the account is what makes sure of that.</p>
  <div class="ft"><span class="host"></span><span>7 of 8</span></div></section>
 
 <section class="page" id="limits"><div class="hd"><span>YEW whitepaper</span><span>7. Limits</span></div>
  <h2>What this does not solve</h2>
  <ul>
-  <li><b>ML-DSA is young.</b> No known attack breaks it, quantum or not, and that could change.</li>
-  <li><b>It hides nothing.</b> Balances and payments on YEW are public.</li>
-  <li><b>An address is shorter than a full hash.</b> It keeps 160 bits. Finding a second key for one address with Grover's algorithm would take about 2<sup>80</sup> key generations, one after another. That is far beyond any planned machine, but a lower bar than the signature. It should be settled before mainnet.</li>
-  <li><b>None of the code has had an outside audit.</b> That includes noble post-quantum, the open-source library that signs in the browser.</li>
-  <li><b>A seed is as safe as the device it sits on.</b></li>
-  <li><b>$YEW is on Ink,</b> which signs with secp256k1. What this paper says about lattice keys applies to the YEW chain, not to the token while it is there.</li>
+  <li><b>Ink is not quantum-resistant.</b> Its sequencer, its bridge and Ethereum sign with curves. A YEW account protects what it holds, not the chain under it.</li>
+  <li><b>The gas payer has an ordinary key.</b> It can only pay; that key protects nothing.</li>
+  <li><b>The markets are open to every address.</b> Ordinary wallets trade on the launchpad and the DEX with their usual keys.</li>
+  <li><b>One-time means one time.</b> The site never signs twice with a key, but two copies of one secret used at once could. Keep one copy in use.</li>
+  <li><b>keccak-256 has no known quantum break,</b> and that is the state of research, which moves.</li>
+  <li><b>None of it has had an outside audit.</b> A separate adversarial review found three problems in the account, one medium and two low; all are fixed and covered by tests. That is not an audit.</li>
+  <li><b>$YEW is an ordinary token on Ink.</b> Held in a YEW account it has the account's protection; held in an ordinary wallet it does not.</li>
  </ul>
- <h3>$YEW and tYEW</h3>
- <p>tYEW is the test coin. $YEW is the project's token on Ink. When YEW mainnet starts, $YEW is planned to move one to one into the native coin. The <a href="/migrate">migration page</a> explains how, and will say when.</p>
  <h3>References</h3>
  <ol style="font-size:13px" class="refs">
   <li id="r1">NIST IR 8547, Transition to Post-Quantum Cryptography Standards, October 2026. <a href="https://doi.org/10.6028/NIST.IR.8547">doi.org/10.6028/NIST.IR.8547</a></li>
@@ -139,13 +140,15 @@ address   yew1373c7bf2cac5bd2a6c35933bab0fa1c951f22247</pre>
   <li id="r4">P. W. Shor, Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer, 1997.</li>
   <li id="r5">NIST FIPS 204, Module-Lattice-Based Digital Signature Standard, August 2024.</li>
   <li id="r6">NIST FIPS 205, Stateless Hash-Based Digital Signature Standard, August 2024.</li>
-  <li id="r7">NIST FIPS 202, SHA-3 Standard, August 2015.</li>
+  <li id="r7">R. C. Merkle, A Certified Digital Signature, CRYPTO '89, 1990.</li>
   <li id="r8">L. K. Grover, A Fast Quantum Mechanical Algorithm for Database Search, 1996.</li>
+  <li id="r9">NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes, October 2020.</li>
  </ol>
  <div class="ft"><span class="host"></span><span>8 of 8</span></div></section>
 </main>
 <style>.page .refs li{font-size:13px;line-height:1.5;margin-top:5px}</style>
 <script src="/common.js"></script><script>shell('/whitepaper');
+fetch('/config.json').then((r) => r.json()).then((c) => { if (c.deployed) $('status').textContent = 'Status: the contracts are live on Ink. They have not had an outside audit.'; }).catch(() => {});
 $('pr').onclick = () => print(); if (SITE.url) document.querySelectorAll('.host').forEach((e) => (e.textContent = siteHost()));
 // the cover: a hash tree, 32 leaves folding into one root
 (() => { const c = $('cv'), x = c.getContext('2d'); function draw() { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);

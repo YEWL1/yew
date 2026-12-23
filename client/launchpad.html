@@ -1,86 +1,166 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Launchpad · YEW</title><meta name="description" content="Launch a token on the YEW testnet. Memes go live at once, tech launches prove a public GitHub repo first.">
-<meta property="og:title" content="Launch it from your browser"><meta property="og:description" content="Tokens on a bonding curve on the YEW testnet. Launches and trades are signed with ML-DSA-44 on your device."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
+<title>Launchpad · YEW</title><meta name="description" content="Launch a token on Ink from a post-quantum account. Fixed supply, no owner, an ETH bonding curve, and liquidity locked in the DEX when it sells out.">
+<meta property="og:title" content="Launch from a post-quantum account"><meta property="og:description" content="Fixed-supply tokens on an ETH bonding curve on Ink. When the curve sells out, its ETH and 200M tokens open a DEX pool with locked liquidity."><meta property="og:image" content="https://yewl1.net/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/yew.css">
 <style>
-.kpis.five{grid-template-columns:repeat(5,1fr)}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:30px}.bar button,.seg button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--mu);font:400 12px var(--mono);letter-spacing:.06em;padding:10px 14px;cursor:pointer}.bar button[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--ice);background:rgba(138,97,255,.08)}.bar select{width:auto;margin-left:auto;padding:10px 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}.tk{padding:18px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;min-width:0}.tk:hover{background:var(--graphite);border-color:var(--line2)}
-.hd{display:flex;gap:13px;align-items:center;min-width:0}.hd>div{min-width:0}.hd img{width:50px;height:50px;border-radius:10px;object-fit:cover;background:var(--graphite);border:1px solid var(--line);flex:none}.sy{font:500 20px/1.2 var(--display);font-stretch:112%;overflow-wrap:anywhere}.nm{color:var(--mu);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ds{color:var(--mu);font-size:14px;line-height:1.55;margin:13px 0;min-height:43px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--mono);color:var(--mu)}.ln b{font-weight:400;color:var(--ice)}.pg{height:5px;background:var(--iron);margin:11px 0 9px}.pg i{display:block;height:100%;background:linear-gradient(90deg,var(--lo),var(--acc),var(--hi))}.tag.v{border-color:var(--acc)}
-dialog{border:1px solid var(--line2);background:var(--carbon);color:var(--ice);margin:auto;max-width:640px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:26px}dialog::backdrop{background:rgba(15,14,18,.8);backdrop-filter:blur(3px)}
+.kpis.four{grid-template-columns:repeat(4,1fr)}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:30px}.bar button,.seg button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--mu);font:400 12px var(--mono);letter-spacing:.06em;padding:10px 14px;cursor:pointer}.bar button[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--ice);background:rgba(138,97,255,.08)}.bar select{width:auto;margin-left:auto;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}.tk{padding:18px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;min-width:0;background:none}.tk:hover{background:var(--graphite);border-color:var(--line2)}
+.hd{display:flex;gap:13px;align-items:center;min-width:0}.hd>div{min-width:0}.sy{font:500 20px/1.2 var(--display);font-stretch:112%;overflow-wrap:anywhere}.nm{color:var(--mu);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds{color:var(--mu);font-size:14px;line-height:1.55;margin:13px 0;min-height:43px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.ln{display:flex;justify-content:space-between;gap:10px;font:400 12.5px var(--mono);color:var(--mu)}.ln b{font-weight:400;color:var(--ice)}
+dialog{border:1px solid var(--line2);background:var(--carbon);color:var(--ice);margin:auto;max-width:620px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:26px}dialog::backdrop{background:rgba(15,14,18,.8);backdrop-filter:blur(3px)}
 dialog.side{margin:0 0 0 auto;height:100dvh;max-height:none;max-width:560px;width:100vw;border-width:0 0 0 1px;padding:22px}.x{background:none;border:0;color:var(--mu);font-size:22px;line-height:1;padding:8px;cursor:pointer;margin-left:auto}.x:hover{color:var(--ice)}
-dialog .kpis{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}dialog .kpis .card{padding:13px}dialog .kpis .v{font-size:17px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bx{padding:18px;margin-top:14px}.bx h3{font-size:16px;margin-bottom:8px}.li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font:400 12.5px var(--mono)}.li:first-of-type{border-top:0}
-.ty{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.ty button{text-align:left;padding:15px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--mu);font:400 13.5px/1.5 var(--display);cursor:pointer}.ty b{display:block;font:500 17px var(--display);font-stretch:110%;color:var(--ice);margin-bottom:5px}.ty button[aria-pressed=true]{border-color:var(--acc);background:rgba(138,97,255,.07)}.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.up{display:flex;gap:14px;align-items:center}.up img{width:64px;height:64px;border-radius:12px;border:1px solid var(--line2);object-fit:cover;background:var(--void)}.up input{border:0;padding:0;background:none}input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box-shadow:none}
-.ck{list-style:none;margin-top:12px;font:400 13px/2 var(--mono);color:var(--mu)}.ck li:before{content:'·';display:inline-block;width:20px;color:var(--dim)}.ck .y:before{content:'✓';color:var(--ok)}.ck .n:before{content:'×';color:var(--bad)}
-@media(max-width:980px){.kpis.five{grid-template-columns:1fr 1fr}.kpis.five .card:last-child{grid-column:span 2}}@media(max-width:520px){dialog{padding:20px 16px}.g2,.ty{grid-template-columns:1fr}.bar select{margin-left:0;width:100%}}
+dialog .kpis{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}dialog .kpis .card{padding:13px}dialog .kpis .v{font-size:16px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bx{padding:18px;margin-top:14px}.bx h3{font-size:16px;margin-bottom:8px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font:400 12.5px var(--mono)}.li:first-of-type{border-top:0}.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rules{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.rules .card{padding:20px}.rules b{display:block;font:500 17px var(--display);font-stretch:110%;margin-bottom:6px}.rules p{color:var(--mu);font-size:14.5px;line-height:1.6}
+@media(max-width:980px){.kpis.four{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}}@media(max-width:520px){dialog{padding:20px 16px}.g2{grid-template-columns:1fr}.bar select{margin-left:0;width:100%}dialog .kpis{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <main class="wrap">
-<section class="hero"><span class="kick">Launchpad</span><h1>Launch it<br><span class="g">from your browser.</span></h1><p>Every token starts on a bonding curve priced in tYEW. Memes go live at once. Tech launches first prove they control a public GitHub repo. Each launch and trade is signed with <span class="nb">ML-DSA-44</span> on your device.</p><div class="row" style="justify-content:center;margin-top:24px"><button class="btn pri" data-launch="meme">Launch a meme</button><button class="btn" data-launch="tech">Launch with a repo</button></div></section>
-<div class="kpis five" id="kp"></div>
-<div class="bar" id="tabs"><button data-f="all" aria-pressed="true">All</button><button data-f="tech">With a repo</button><button data-f="meme">Memes</button><button data-f="graduated">Graduated</button><select id="sort" aria-label="Sort by"><option value="new">Newest first</option><option value="active">Last traded</option><option value="mcap">Biggest</option><option value="score">Best repo score</option></select></div>
-<div class="grid" id="grid" data-off="Tokens show up here once a node answers."></div>
+<section class="hero"><span class="kick">Launchpad</span><h1>Launch it from<br><span class="g">a post-quantum account.</span></h1><p>Every token is a fixed supply of 1,000,000,000 with no owner and no mint. 800,000,000 sell on an ETH bonding curve. When the curve sells out, its ETH and the other 200,000,000 open a pool on the YEW DEX, and the pool's shares are locked forever.</p><div class="row" style="justify-content:center;margin-top:24px"><button class="btn pri" id="new">Launch a token</button><a class="btn" href="/docs#launchpad">How the curve works</a></div></section>
+<div class="notice" id="undeployed" hidden><span><b>The YEW contracts are not deployed on Ink yet.</b> No token has launched. This board fills from the launchpad contract once it is live, and nothing on it is made up.</span></div>
+<div class="rules" id="rules"><div class="card"><b>One fee, fixed</b><p>1% of the ETH in each curve trade, charged once. Half goes to the token's creator, half to the YEW treasury, and each collects it when they want.</p></div><div class="card"><b>Nothing to rug</b><p>No owner, no mint, no pause, no upgrade. The token contract has a balance sheet and nothing else. The DEX pool's shares belong to no address.</p></div><div class="card"><b>No sniping the pool</b><p>Only the launchpad can open a launchpad token's pool, and only at graduation, at the curve's last price. Tokens or ETH sent to the DEX early change nothing.</p></div></div>
+<div class="kpis four" id="kp" style="margin-top:22px"></div>
+<div class="bar" id="tabs"><button data-f="all" aria-pressed="true">All</button><button data-f="curve">On the curve</button><button data-f="graduated">Graduated</button><select id="sort" aria-label="Sort by"><option value="new">Newest first</option><option value="active">Last traded</option><option value="mcap">Biggest</option><option value="near">Closest to graduating</option></select></div>
+<div class="grid" id="grid"></div>
 </main>
 <dialog class="side" id="dr" aria-label="Token"></dialog>
 <dialog id="md" aria-labelledby="mdh"><form id="lf">
  <div class="hd"><h2 id="mdh" style="font-size:27px">New token</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
- <div class="ty"><button type="button" data-type="meme"><b>Meme</b>Name, ticker, picture. Live in the next block.</button><button type="button" data-type="tech"><b>With a repo</b>A public GitHub repo you control. It gets a score and a badge.</button></div>
+ <p class="sub" style="font-size:14px;margin-top:6px">1,000,000,000 tokens, made by the launchpad and owned by nobody. Its picture is drawn from its address, so nobody can swap it later.</p>
  <div class="g2 f"><div><label class="lbl" for="nm">Name</label><input id="nm" maxlength="32" autocomplete="off" required></div><div><label class="lbl" for="tk">Ticker</label><input id="tk" maxlength="10" autocomplete="off" required></div></div>
- <div class="f"><label class="lbl" for="ds">What it is</label><textarea id="ds" maxlength="280"></textarea></div>
- <div class="f"><label class="lbl" for="im">Picture</label><div class="up"><img id="pv" alt="" hidden><input type="file" id="im" accept="image/png,image/jpeg,image/gif,image/webp"></div></div>
- <div id="techf"><div class="f"><label class="lbl" for="repo">GitHub repo</label><div class="hd" style="gap:8px"><input id="repo" placeholder="https://github.com/you/project" spellcheck="false" autocomplete="off"><button type="button" class="btn" id="vf">Check</button></div></div><p class="sub" style="margin-top:12px;font-size:14px">To prove it is yours, put this address in the README or in a file called <code class="hi">yew.txt</code>:</p><div class="ad" id="mine"></div><ul class="ck" id="checks"></ul></div>
- <div class="g2 f"><div><label class="lbl" for="lx">X link, optional</label><input id="lx" placeholder="https://x.com/…" autocomplete="off"></div><div><label class="lbl" for="ls">Website, optional</label><input id="ls" placeholder="https://…" autocomplete="off"></div></div>
- <div class="f"><label class="lbl" for="db">Buy some yourself: <span class="hi coin" id="dbv">0 tYEW</span></label><input type="range" id="db" min="0" max="2000" step="10" value="0"></div>
- <p class="msg" id="lq"></p><button class="btn pri full" id="lgo">Sign and launch</button><div class="msg" id="lmsg" role="status"></div>
+ <div class="f"><label class="lbl" for="ds">What it is (stored on Ink, at most 280 bytes)</label><textarea id="ds" maxlength="280"></textarea></div>
+ <div class="f"><label class="lbl" for="db">Buy some yourself, in ETH (optional)</label><input id="db" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+ <div class="quote" id="lq">The launch and your first buy go in one transaction, so nobody can buy before you.</div>
+ <div class="f" id="lcourier"></div>
+ <button class="btn pri full" id="lgo" style="margin-top:14px">Sign and launch</button><div class="msg" id="lmsg" role="status"></div>
 </form></dialog>
 <script src="/common.js"></script><script type="module">
-import { wallet, post, canon, sha3, CHAIN } from '/keys.js';
+import { config, deployed, call, rpc, encodeCall, decode, eth, price, priceNum, formatUnits, parseUnits, keccak, explain } from '/ink.js';
+import { act, mine, courierSwitch, ERC20, deadline, withSlippage, slippage, glyph, tokenBalance } from '/trade.js';
 shell('/launchpad');
-const W = wallet(), big = (x) => (x >= 1e9 ? num(x / 1e9, 2) + 'B' : x >= 1e6 ? num(x / 1e6, 2) + 'M' : x >= 1e4 ? num(x / 1e3, 1) + 'K' : num(x, x < 10 ? 3 : 0)), px = (p) => (+p || 0).toLocaleString(undefined, { maximumSignificantDigits: 4 }), web = (u) => (/^https:\/\//i.test(u || '') ? esc(u) : ''), say = (id, t, c = '') => { $(id).className = 'msg ' + c; $(id).textContent = t; };
-const badges = (t) => `${t.type === 'tech' ? `<span class="tag v">Repo checked${t.tech && t.tech.score ? ', ' + num(t.tech.score, 0) : ''}</span>` : '<span class="tag">Meme</span>'}${t.tech && t.tech.lang ? ` <span class="tag">${esc(t.tech.lang)}</span>` : ''}${t.graduated ? ' <span class="tag v">Graduated</span>' : ''}`;
-let filter = 'all', P = null, T = null, A = null, side = 'buy', type = 'meme', image = null, proof = null;
+const C = await config(), live = deployed(C), SALE = 800000000n * 10n ** 18n, SUPPLY = 10n ** 27n, VT = 1066666666666666666666666667n, ONE = 10n ** 18n;
+const INFO = '(address,address,uint64,bool,uint256,uint256,string,string,string)[]', LAUNCHED = keccak('Launched(address,address,string,string)');
+const say = (id, t, c = '') => { $(id).className = 'msg ' + c; $(id).textContent = t; };
+let all = [], idx = {}, VE = 0n, filter = 'all', T = null, side = 'buy', quoteSeq = 0;
+$('undeployed').hidden = live;
 
-// ---------- the board ----------
-const card = (t) => `<button class="card tk" data-id="${esc(t.id)}"><div class="hd"><img src="${esc(t.image)}" alt="" loading="lazy"><div><div class="sy">$${esc(t.symbol)}</div><div class="nm">${esc(t.name)}</div></div></div><div style="margin-top:12px">${badges(t)}</div><div class="ds">${esc(t.desc)}</div><div class="ln" style="margin-top:auto"><span>Worth <b>${big(t.mcap)} tYEW</b></span><span>${num(t.holders)} ${t.holders === 1 ? 'holder' : 'holders'}</span></div><div class="pg"><i style="width:${Math.min(100, t.progress * 100).toFixed(1)}%"></i></div><div class="ln"><span>${t.graduated ? 'Curve finished' : (t.progress * 100).toFixed(0) + '% of the curve'}</span><span>${t.lastTrade ? ago(t.lastTrade) : ''}</span></div></button>`;
-async function board() { const d = await api(`/api/launchpad?f=${filter}&sort=${$('sort').value}`); if (!d) return; const s = d.stats; P = s.params; $('kp').innerHTML = kpis([['Tokens', num(s.tokens)], ['With a repo', num(s.tech)], ['Graduated', num(s.graduated)], ['Traded', big(s.volume) + ' tYEW'], ['Burned', big(s.burned) + ' tYEW']]);
-  $('grid').innerHTML = d.tokens.length ? d.tokens.map(card).join('') : `<div class="card empty" style="grid-column:1/-1">${filter === 'all' ? 'Nothing has launched yet.' : 'Nothing here yet.'}<div class="row" style="justify-content:center"><button class="btn pri" data-launch="${filter === 'tech' ? 'tech' : 'meme'}">Launch one</button></div></div>`; total(); if (T) await refresh(); }
-$('tabs').onclick = (e) => { const f = e.target.dataset.f; if (!f) return; filter = f; for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === f); board().catch(() => {}); }; $('sort').onchange = () => board().catch(() => {});
-document.addEventListener('click', (e) => { const l = e.target.closest('[data-launch]'), c = e.target.closest('[data-id]'), x = e.target.closest('[data-close]'); if (l) return openLaunch(l.dataset.launch); if (c) return openToken(c.dataset.id); if (x) return x.closest('dialog').close(); if (e.target.tagName === 'DIALOG') { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } });
+// ---------- reading the launchpad ----------
+const lp = (sig, args = []) => call(C.launchpad, encodeCall(sig, args));
+const priceOf = (t) => (t.graduated ? t.poolPrice || 0n : ((VE + t.eth) * ONE) / (VT - t.sold)); // wei per whole token
+const mcap = (t) => (priceOf(t) * SUPPLY) / ONE;
+async function load() {
+  if (!live) return;
+  if (!VE) VE = decode(['uint256'], await lp('virtualEth()'))[0];
+  const n = Number(decode(['uint256'], await lp('tokenCount()'))[0]), rows = [];
+  for (let i = 0; i < n; i += 100) rows.push(...decode([INFO], await lp('page(uint256,uint256)', [BigInt(i), 100n]))[0]);
+  all = rows.map(([token, creator, created, graduated, sold, eth, name, symbol, about], i) => ({ i, token, creator, created: Number(created) * 1000, graduated, sold, eth, name, symbol, about }));
+  // graduated tokens trade on the DEX: price from the pool
+  await Promise.all(all.filter((t) => t.graduated).map(async (t) => { const [pe, pt] = decode(['uint256', 'uint256', 'uint256'], await call(C.dex, encodeCall('pools(address)', [t.token]))); t.poolPrice = pt ? (pe * ONE) / pt : 0n; t.poolEth = pe; }));
+  idx = await fetch('/api/tokens').then((r) => r.json()).then((j) => j.tokens || {}).catch(() => ({}));
+  draw();
+}
+function draw() {
+  const grad = all.filter((t) => t.graduated).length, onCurve = all.reduce((a, t) => a + (t.graduated ? 0n : t.eth), 0n), vol = Object.values(idx).reduce((a, x) => a + BigInt(x.volume || 0), 0n);
+  $('kp').innerHTML = kpis([['Tokens', num(all.length)], ['Graduated', num(grad)], ['ETH on curves', eth(onCurve, 4)], ['Traded', Object.keys(idx).length ? eth(vol, 3) + ' ETH' : '–']]);
+  let list = all.filter((t) => filter === 'all' || (filter === 'graduated' ? t.graduated : !t.graduated));
+  const s = $('sort').value, last = (t) => (idx[t.token] && idx[t.token].last) || t.created;
+  list.sort((a, b) => (s === 'mcap' ? (mcap(b) > mcap(a) ? 1 : -1) : s === 'near' ? (a.graduated - b.graduated) || (b.sold > a.sold ? 1 : -1) : s === 'active' ? last(b) - last(a) : b.i - a.i));
+  $('grid').innerHTML = list.length ? list.map(card).join('') : `<div class="card empty" style="grid-column:1/-1">${!live ? 'Tokens show up here once the launchpad contract is live on Ink.' : filter === 'all' ? 'Nothing has launched yet. Be the first.' : 'Nothing here yet.'}</div>`;
+}
+const card = (t) => `<button class="card tk" data-id="${t.token}"><div class="hd">${glyph(t.token, 50)}<div><div class="sy">$${esc(t.symbol)}</div><div class="nm">${esc(t.name)}</div></div></div><div style="margin-top:12px">${t.graduated ? '<span class="tag">Graduated · on the DEX</span>' : '<span class="tag">On the curve</span>'}</div><div class="ds">${esc(t.about) || '&nbsp;'}</div><div class="ln" style="margin-top:auto"><span>Worth <b>${eth(mcap(t), 3)} ETH</b></span><span>${idx[t.token] ? num(idx[t.token].trades) + ' trades' : ''}</span></div><div class="prog"><i style="width:${t.graduated ? 100 : Number((t.sold * 10000n) / SALE) / 100}%"></i></div><div class="ln"><span>${t.graduated ? 'Curve sold out' : (Number((t.sold * 1000n) / SALE) / 10).toFixed(1) + '% of the curve sold'}</span><span>${ago(idx[t.token] ? idx[t.token].last : t.created)}</span></div></button>`;
+
+$('tabs').onclick = (e) => { const f = e.target.dataset.f; if (!f) return; filter = f; for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === f); draw(); };
+$('sort').onchange = draw;
+document.addEventListener('click', (e) => { const c = e.target.closest('[data-id]'), x = e.target.closest('[data-close]'); if (c) return openToken(c.dataset.id); if (x) return x.closest('dialog').close(); if (e.target.tagName === 'DIALOG') { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } });
+$('dr').addEventListener('close', () => { T = null; history.replaceState(null, '', '/launchpad'); });
 
 // ---------- one token ----------
-async function openToken(id) { let t; try { t = await api('/api/launchpad/token/' + encodeURIComponent(id)); } catch {} if (!t || t.error) return toast('That token is not on this chain'); T = t; side = 'buy'; const links = [['X', web(t.links && t.links.x)], ['Website', web(t.links && t.links.site)]].filter((l) => l[1]);
-  $('dr').innerHTML = `<div class="hd"><img src="${esc(t.image)}" alt=""><div><div class="sy" style="font-size:25px">$${esc(t.symbol)}</div><div class="nm">${esc(t.name)}</div></div><button class="x" data-close aria-label="Close">×</button></div><div style="margin-top:14px">${badges(t)}</div>${t.desc ? `<p class="sub" style="margin-top:14px">${esc(t.desc)}</p>` : ''}${links.length ? `<div class="row l">${links.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener nofollow">${l}</a>`).join('')}</div>` : ''}
-   <div class="kpis" id="t_k"></div><div class="pg" style="height:7px"><i id="t_p"></i></div><div class="card bx"><div id="t_c"></div></div>
-   <form class="card bx" id="tf"><div class="seg"><button type="button" data-side="buy">Buy</button><button type="button" data-side="sell">Sell</button></div><div class="f"><label class="lbl coin" for="amt" id="t_l"></label><input id="amt" inputmode="decimal" placeholder="0" autocomplete="off"></div><div class="msg" id="t_q"></div><button class="btn pri full" id="t_go"></button><div class="msg" id="t_m" role="status"></div><div class="ln"><span id="t_h"></span><span id="t_b"></span></div></form>
-   ${t.type === 'tech' && t.tech ? `<div class="card bx l"><h3>The repo</h3><div class="li"><a href="${/^https:\/\/github\.com\//.test(t.tech.url) ? esc(t.tech.url) : '#'}" target="_blank" rel="noopener">${esc(t.tech.repo)}</a><span class="hi">${num(t.tech.score, 0)} of 100</span></div><div class="li mu"><span>${num(t.tech.stars)} stars</span><span>${t.tech.pushed ? 'pushed ' + ago(Date.parse(t.tech.pushed)) : ''}</span></div><div class="li mu"><span>Address found in</span><span>${esc(t.tech.proofIn)}</span></div></div>` : ''}
-   <div class="card bx"><h3>Trades</h3><div id="t_t"></div></div><div class="card bx"><h3>Largest holders</h3><div id="t_o"></div></div><p class="msg l">Made by <a href="/explorer/account/${esc(t.creator)}">${esc(short(t.creator, 8, 4))}</a>, who has earned ${num(t.creatorFees, 3)} tYEW in fees.</p>`;
-  $('tf').onsubmit = trade; $('amt').oninput = quote; $('tf').querySelector('.seg').onclick = (e) => { if (e.target.dataset.side) { side = e.target.dataset.side; $('amt').value = ''; say('t_m', ''); paint(); } };
-  if (!$('dr').open) $('dr').showModal(); $('dr').scrollTop = 0; history.replaceState(0, '', '?t=' + encodeURIComponent(id)); paint(); await refresh().catch(() => {}); }
-$('dr').onclose = () => { T = null; history.replaceState(0, '', location.pathname); };
-async function refresh() { const id = T.id, [t, a] = await Promise.all([api('/api/launchpad/token/' + encodeURIComponent(id)), W ? api('/api/launchpad/account/' + W.addr) : null]); if (!T || T.id !== id || !t) return; T = t; A = a; paint(); }
-const mine = () => (A && (A.holdings.find((h) => h.id === T.id) || {}).bal) || 0;
-function paint() { const t = T; $('t_k').innerHTML = kpis([['Price', px(t.price)], ['Worth', big(t.mcap) + ' tYEW'], ['Raised', num(t.raised, 0) + (P ? ' of ' + num(P.gradQ) : '')]]); $('t_p').style.width = Math.min(100, t.progress * 100) + '%'; if (t.hist && t.hist.length > 1) lineChart($('t_c'), t.hist, px); else $('t_c').innerHTML = '<p class="dim mono" style="font-size:12.5px">The chart starts with the first trades.</p>';
-  for (const b of $('tf').querySelectorAll('[data-side]')) b.setAttribute('aria-pressed', b.dataset.side === side); $('t_l').textContent = side === 'buy' ? 'tYEW to spend' : `$${t.symbol} to sell`; $('t_go').textContent = W ? (side === 'buy' ? 'Sign and buy' : 'Sign and sell') : 'Make a wallet first'; $('t_h').textContent = W ? `You hold ${num(mine(), 0)}` : ''; $('t_b').textContent = A ? num(A.tYEW, 2) + ' tYEW free' : '';
-  $('t_t').innerHTML = t.trades.length ? t.trades.slice(0, 12).map((r) => `<div class="li"><span class="${r.side === 'buy' ? 'okc' : 'bad'}">${r.side === 'buy' ? 'Bought' : 'Sold'}</span><span>${big(r.n)} for ${num(r.q, 2)}</span><span class="dim">${esc(short(r.from, 7, 4))}, ${ago(r.at)}</span></div>`).join('') : '<div class="li dim">None yet</div>'; $('t_o').innerHTML = t.top.length ? t.top.map((h) => `<div class="li"><span>${esc(short(h.addr, 8, 4))}${h.addr === t.creator ? ' <span class="tag">creator</span>' : ''}</span><span>${(h.pct * 100).toFixed(2)}%</span></div>`).join('') : '<div class="li dim">None yet</div>'; quote(); }
-// the same constant-product sum the node does, with the 1% fee
-function expected() { const a = +$('amt').value.replace(/,/g, '') || 0; if (!(a > 0)) return null; const q = 3000 + T.raised, n = q / T.price, fee = 0.01; return { a, out: side === 'buy' ? n - (q * n) / (q + a * (1 - fee)) : (q - (q * n) / (n + a)) * (1 - fee) }; }
-function quote() { const e = expected(); $('t_q').textContent = e ? `About ${side === 'buy' ? big(e.out) + ' $' + T.symbol : num(e.out, 4) + ' tYEW'}, after the 1% fee. Half of the fee goes to the creator and half is burned.` : 'The 1% fee goes half to the creator, half burned.'; }
-async function trade(e) { e.preventDefault(); if (!W) return (location.href = '/wallet'); const x = expected(); if (!x) return say('t_m', 'Enter an amount.', 'bad'); $('t_go').disabled = true; say('t_m', 'Signing in your browser…'); let a; try { a = await api('/api/launchpad/account/' + W.addr); } catch {} if (!a) { $('t_go').disabled = false; return say('t_m', 'The node is not reachable right now.', 'bad'); }
-  const o = { id: T.id, side, amount: x.a, minOut: x.out * 0.95, lnonce: a.lnonce, from: W.addr }, r = await post('/api/launchpad/trade', { ...o, pub: W.pub, sig: W.sign(canon({ ...o, chain: CHAIN, kind: 'lp-trade' })) }); $('t_go').disabled = false;
-  if (r.error) return say('t_m', r.error, 'bad'); $('amt').value = ''; say('t_m', `${o.side === 'buy' ? 'Bought' : 'Sold'} ${big(r.tokens)} $${T.symbol}.`, 'okc'); board().catch(() => {}); }
+async function openToken(addr) {
+  addr = addr.toLowerCase(); T = all.find((t) => t.token === addr);
+  if (!T) { toast('That token was not launched here.'); return; }
+  side = 'buy'; history.replaceState(null, '', '/launchpad/' + addr);
+  const t = T, venue = t.graduated ? 'the DEX' : 'the curve';
+  $('dr').innerHTML = `<div class="hd">${glyph(t.token, 54)}<div><div class="sy" style="font-size:25px">$${esc(t.symbol)}</div><div class="nm">${esc(t.name)}</div></div><button class="x" data-close aria-label="Close">×</button></div>
+   <div style="margin-top:12px"><span class="tag" id="tv">${t.graduated ? 'Graduated · trades on the DEX' : 'On the curve'}</span> <a class="tag" href="${C.explorer}/token/${t.token}" target="_blank" rel="noopener">${short(t.token, 6, 4)} ↗</a></div>${t.about ? `<p class="sub" style="margin-top:14px;overflow-wrap:anywhere">${esc(t.about)}</p>` : ''}
+   <div class="kpis"><div class="card"><div class="k">Price</div><div class="v" id="tp">–</div></div><div class="card"><div class="k">Worth</div><div class="v" id="tm">–</div></div><div class="card"><div class="k" id="tsk">${t.graduated ? 'ETH in pool' : 'Curve sold'}</div><div class="v" id="ts">–</div></div></div>
+   <div id="tc" style="margin-top:14px"></div>
+   <div class="card bx"><div class="seg" id="sd"><button type="button" data-s="buy" aria-pressed="true">Buy</button><button type="button" data-s="sell" aria-pressed="false">Sell</button></div>
+    <div class="f"><label class="lbl" for="ta" id="tal">ETH to spend</label><input id="ta" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="quote" id="tq">Trades go to ${venue}. Slippage limit ${slippage() / 100}%.</div><div class="f" id="tcourier"></div>
+    <button class="btn pri full" id="tgo" style="margin-top:14px">Sign and buy</button><div class="msg" id="tmsg" role="status"></div></div>
+   <div class="card bx" id="mine" hidden></div>
+   <div class="card bx"><h3>Recent trades</h3><div id="tr"><div class="empty" style="padding:14px">Loading…</div></div></div>`;
+  if (!$('dr').open) $('dr').showModal();
+  courierSwitch($('tcourier'));
+  $('sd').onclick = (e) => { const s = e.target.dataset.s; if (!s) return; side = s; for (const b of $('sd').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.s === s); $('tal').textContent = s === 'buy' ? 'ETH to spend' : 'Tokens to sell'; $('tgo').textContent = s === 'buy' ? 'Sign and buy' : 'Sign and sell'; $('ta').value = ''; quote(); };
+  $('ta').oninput = quote; $('tgo').onclick = trade;
+  stats(); trades(); position();
+}
+async function stats() {
+  const t = T; if (!t) return;
+  if (!t.graduated) { const c = decode(['address', 'uint64', 'bool', 'uint256', 'uint256'], await call(C.launchpad, encodeCall('curves(address)', [t.token]))); t.graduated = c[2]; t.sold = c[3]; t.eth = c[4]; }
+  if (t.graduated) { const [pe, pt] = decode(['uint256', 'uint256', 'uint256'], await call(C.dex, encodeCall('pools(address)', [t.token]))); t.poolPrice = pt ? (pe * ONE) / pt : 0n; t.poolEth = pe; }
+  $('tp').textContent = price(priceOf(t)) + ' ETH'; $('tm').textContent = eth(mcap(t), 3) + ' ETH';
+  // a token can graduate while its drawer is open: the venue, labels and quote follow
+  $('tv').textContent = t.graduated ? 'Graduated · trades on the DEX' : 'On the curve'; $('tsk').textContent = t.graduated ? 'ETH in pool' : 'Curve sold';
+  $('ts').textContent = t.graduated ? eth(t.poolEth || 0n, 3) + ' ETH' : (Number((t.sold * 1000n) / SALE) / 10).toFixed(1) + '%';
+}
+async function trades() {
+  const t = T; let r; try { r = await fetch('/api/trades?token=' + t.token).then((x) => x.json()); } catch { r = {}; }
+  if (T !== t) return;
+  const list = r.trades || [];
+  const pts = list.filter((x) => x.price).map((x) => [x.time, x.price]).reverse();
+  if (pts.length > 1) lineChart($('tc'), pts, (v) => priceNum(v) + ' ETH'); else $('tc').innerHTML = '';
+  $('tr').innerHTML = list.length ? list.slice(0, 30).map((x) => `<div class="li"><span class="${x.side === 'buy' ? 'okc' : 'bad'}">${x.side === 'buy' ? 'Buy' : 'Sell'}${x.venue === 'dex' ? ' · DEX' : ''}</span><span>${formatUnits(BigInt(x.tokens), 18, 0)}</span><span>${eth(BigInt(x.eth), 5)} ETH</span><a class="mu" href="${C.explorer}/tx/${x.tx}" target="_blank" rel="noopener">${ago(x.time)}</a></div>`).join('') : '<div class="empty" style="padding:14px">No trades yet.</div>';
+}
+async function position() {
+  const t = T, m = await mine().catch(() => null); if (!m || T !== t) return;
+  const bal = await tokenBalance(t.token, m.chain.address).catch(() => 0n), owed = decode(['uint256'], await lp('owed(address)', [m.chain.address]))[0];
+  t.mine = bal;
+  $('mine').hidden = false;
+  $('mine').innerHTML = `<h3>Your account</h3><div class="li"><span>Holding</span><span>${formatUnits(bal, 18, 2)} $${esc(t.symbol)}</span></div><div class="li"><span>ETH</span><span>${eth(m.chain.eth, 5)}</span></div>${owed > 0n ? `<div class="li"><span>Creator fees to collect</span><span>${eth(owed, 6)} ETH</span></div><button class="btn full" id="wd" style="margin-top:10px">Collect fees</button><div class="msg" id="wmsg"></div>` : ''}`;
+  if (owed > 0n) $('wd').onclick = async () => { $('wd').disabled = true; try { const r = await act([{ to: C.launchpad, value: 0n, data: encodeCall('withdraw(address)', [m.chain.address]) }], (x) => say('wmsg', x)); say('wmsg', r.ok ? 'Collected into your account.' : r.reason, r.ok ? 'okc' : 'bad'); position(); } catch (e) { say('wmsg', e.message, 'bad'); } finally { $('wd').disabled = false; } };
+}
+function amount() { const v = $('ta').value.trim(); if (!v) return 0n; return parseUnits(v); }
+async function quote() {
+  const t = T, seq = ++quoteSeq; let a; try { a = amount(); } catch (e) { return say('tq', e.message, 'bad'); } if (!a) { $('tq').className = 'quote'; $('tq').textContent = `Trades go to ${t.graduated ? 'the DEX' : 'the curve'}. Slippage limit ${slippage() / 100}%.`; return; }
+  try {
+    let html;
+    if (t.graduated) { const out = decode(['uint256'], await call(C.dex, encodeCall('quote(address,bool,uint256)', [t.token, side === 'buy', a])))[0]; html = side === 'buy' ? `You get about <b>${formatUnits(out, 18, 2)} $${esc(t.symbol)}</b> from the DEX pool (0.3% to its liquidity).` : `You get about <b>${eth(out, 6)} ETH</b> from the DEX pool (0.3% to its liquidity).`; t.q = out; }
+    else if (side === 'buy') { const [out, used, fee, refund] = decode(['uint256', 'uint256', 'uint256', 'uint256'], await lp('quoteBuy(address,uint256)', [t.token, a])); t.q = out; html = `You get about <b>${formatUnits(out, 18, 2)} $${esc(t.symbol)}</b>. Fee <b>${eth(fee, 6)} ETH</b>.` + (refund > 0n ? ` This buys out the curve: it uses <b>${eth(used, 6)} ETH</b>, sends back <b>${eth(refund, 6)}</b>, and opens the DEX pool in the same transaction.` : ''); }
+    else { const [out, fee] = decode(['uint256', 'uint256'], await lp('quoteSell(address,uint256)', [t.token, a])); t.q = out; html = out > 0n ? `You get about <b>${eth(out, 6)} ETH</b> after a fee of <b>${eth(fee, 6)}</b>.` : 'The curve cannot take that many back.'; }
+    if (seq !== quoteSeq) return; $('tq').className = 'quote'; $('tq').innerHTML = html + ` At least ${slippage() / 100}% less if the price moves first, or nothing trades.`;
+  } catch (e) { if (seq === quoteSeq) { $('tq').className = 'quote bad'; $('tq').textContent = e.message; } }
+}
+async function trade() {
+  const t = T; let a; try { a = amount(); } catch (e) { return say('tmsg', e.message, 'bad'); } if (!a) return say('tmsg', 'Enter an amount.', 'bad');
+  await quote(); if (!t.q) return say('tmsg', 'Nothing to trade at that amount.', 'bad');
+  const min = withSlippage(t.q, slippage()), dl = deadline(), where = t.graduated ? C.dex : C.launchpad;
+  const calls = side === 'buy'
+    ? [{ to: where, value: a, data: encodeCall('buy(address,uint256,uint256)', [t.token, min, dl]) }] // the launchpad and the DEX take the same buy call
+    : [{ to: t.token, value: 0n, data: ERC20.approve(where, a) }, { to: where, value: 0n, data: encodeCall('sell(address,uint256,uint256,uint256)', [t.token, a, min, dl]) }];
+  $('tgo').disabled = true;
+  try { const r = await act(calls, (x) => say('tmsg', x)); $('tmsg').className = 'msg ' + (r.ok ? 'okc' : 'bad'); $('tmsg').innerHTML = (r.ok ? 'Done. ' : esc(r.reason) + ' ') + (r.hash ? `<a class="hi" href="${C.explorer}/tx/${r.hash}" target="_blank" rel="noopener">See it on Ink</a>` : ''); if (r.ok) { $('ta').value = ''; await load(); T = all.find((x) => x.token === t.token) || t; stats(); position(); setTimeout(trades, 3000); quote(); } }
+  catch (e) { say('tmsg', e.message, 'bad'); } finally { $('tgo').disabled = false; }
+}
 
-// ---------- a new token ----------
-function setType(t) { type = t; for (const b of $('lf').querySelectorAll('[data-type]')) b.setAttribute('aria-pressed', b.dataset.type === t); $('techf').hidden = t !== 'tech'; }
-function openLaunch(t) { setType(t === 'tech' ? 'tech' : 'meme'); $('mine').textContent = W ? W.addr : 'Make a wallet first, then come back here.'; $('lgo').textContent = W ? 'Sign and launch' : 'Make a wallet first'; total(); $('md').showModal(); }
-$('lf').onclick = (e) => { const b = e.target.closest('[data-type]'); if (b) setType(b.dataset.type); };
-function total() { const d = +$('db').value; $('dbv').textContent = num(d) + ' tYEW'; if (P) $('lq').textContent = `Costs ${num(P.launchFee + d)} tYEW: a ${P.launchFee} tYEW launch fee, which is burned${d ? `, and ${num(d)} for your own tokens` : ''}. The curve finishes at ${num(P.gradQ)} tYEW raised.`; } $('db').oninput = total;
-$('im').onchange = async () => { const f = $('im').files[0]; if (!f) return; let b; try { b = await createImageBitmap(f); } catch { return say('lmsg', 'That file is not a picture this browser can read.', 'bad'); } const c = document.createElement('canvas'), k = Math.max(256 / b.width, 256 / b.height); c.width = c.height = 256; c.getContext('2d').drawImage(b, (256 - b.width * k) / 2, (256 - b.height * k) / 2, b.width * k, b.height * k);
-  image = c.toDataURL('image/webp', 0.9); if (!image.startsWith('data:image/webp') || image.length > 280000) image = c.toDataURL('image/jpeg', 0.85); $('pv').src = image; $('pv').hidden = false; say('lmsg', ''); };
-$('repo').oninput = () => { proof = null; $('checks').innerHTML = ''; };
-$('vf').onclick = async () => { if (!W) return say('lmsg', 'Make a wallet first.', 'bad'); $('checks').innerHTML = '<li>Asking GitHub…</li>'; const r = (proof = await post('/api/launchpad/verify', { repo: $('repo').value.trim(), address: W.addr })), c = r.checks || {};
-  $('checks').innerHTML = [['It is public', c.publicRepo], ['It is not a fork', c.original], ['Someone pushed to it in the last 180 days', c.active], ['Your address is in it', c.ownership]].map(([t, ok]) => `<li class="${ok ? 'y' : ok === false ? 'n' : ''}">${t}</li>`).join('') + (r.ok ? `<li class="y hi">Ready to launch, scoring ${num(r.score, 0)} of 100</li>` : `<li class="n bad">${esc(r.why || r.error)}</li>`); };
-$('lf').onsubmit = async (e) => { e.preventDefault(); if (!W) return (location.href = '/wallet'); const name = $('nm').value.trim(), symbol = $('tk').value.trim().toUpperCase().replace(/^\$/, ''), desc = $('ds').value.trim(), devBuy = +$('db').value, repo = type === 'tech' ? $('repo').value.trim() : ''; if (!image) return say('lmsg', 'Add a picture.', 'bad'); if (type === 'tech' && !(proof && proof.ok)) return say('lmsg', 'Check your repo first.', 'bad');
-  $('lgo').disabled = true; say('lmsg', 'Signing in your browser…'); let a; try { a = await api('/api/launchpad/account/' + W.addr); } catch {} if (!a) { $('lgo').disabled = false; return say('lmsg', 'The node is not reachable right now.', 'bad'); } const o = { type, name, symbol, desc, repo, devBuy, lnonce: a.lnonce, from: W.addr };
-  const r = await post('/api/launchpad/launch', { ...o, image, x: $('lx').value.trim(), site: $('ls').value.trim(), pub: W.pub, sig: W.sign(canon({ ...o, chain: CHAIN, img: sha3(image), kind: 'lp-launch' })) }); $('lgo').disabled = false; if (r.error) return say('lmsg', r.error, 'bad');
-  $('md').close(); $('lf').reset(); image = proof = null; $('pv').hidden = true; $('checks').innerHTML = ''; await board().catch(() => {}); openToken(r.token.id); };
-every(8000, board); const u = new URLSearchParams(location.search); if (u.get('t')) openToken(u.get('t')); else if (u.get('launch')) openLaunch(u.get('launch'));
+// ---------- launching ----------
+$('new').onclick = () => { if (!live) return toast('The launchpad contract is not live on Ink yet.'); $('md').showModal(); courierSwitch($('lcourier')); };
+$('lf').onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $('nm').value.trim(), symbol = $('tk').value.trim(), about = $('ds').value.trim();
+  if (!/^[\x20-\x7e]{1,32}$/.test(name)) return say('lmsg', 'A name is 1 to 32 plain characters (letters, digits, spaces, punctuation).', 'bad');
+  if (!/^[A-Za-z0-9]{1,10}$/.test(symbol)) return say('lmsg', 'A ticker is 1 to 10 letters or digits.', 'bad');
+  if (new TextEncoder().encode(about).length > 280) return say('lmsg', 'The description is over 280 bytes.', 'bad');
+  let buyEth = 0n; try { buyEth = $('db').value.trim() ? parseUnits($('db').value) : 0n; } catch (x) { return say('lmsg', x.message, 'bad'); }
+  $('lgo').disabled = true;
+  try {
+    // a brand-new curve cannot be traded before the transaction that makes it, so the first buy needs no price limit
+    const r = await act([{ to: C.launchpad, value: buyEth, data: encodeCall('launch(string,string,string,uint256,uint256)', [name, symbol, about, 0n, deadline()]) }], (x) => say('lmsg', x));
+    if (!r.ok) { $('lmsg').className = 'msg bad'; $('lmsg').innerHTML = esc(r.reason) + (r.hash ? ` <a class="hi" href="${C.explorer}/tx/${r.hash}" target="_blank" rel="noopener">See it on Ink</a>` : ''); return; }
+    const log = (await rpc('eth_getTransactionReceipt', [r.hash])).logs.find((l) => l.topics[0] === LAUNCHED && l.address.toLowerCase() === C.launchpad);
+    say('lmsg', 'Launched.', 'okc'); $('lf').reset(); $('md').close(); await load(); if (log) openToken('0x' + log.topics[1].slice(26));
+  } catch (x) { say('lmsg', x.message, 'bad'); } finally { $('lgo').disabled = false; }
+};
+await load().catch((e) => { $('grid').innerHTML = `<div class="card empty" style="grid-column:1/-1">${esc(explain(e.data) || e.message)}</div>`; });
+const deep = /^\/launchpad\/(0x[0-9a-fA-F]{40})$/.exec(location.pathname); if (deep && live) openToken(deep[1]);
+setInterval(() => document.hidden || (live && load().then(() => T && stats()).catch(() => {})), 15000);
 </script></body></html>

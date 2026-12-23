@@ -14,7 +14,7 @@
 <div class="two">
  <div class="card pn"><h3>The message</h3><textarea id="m" spellcheck="false" aria-label="Message">Meet me under the yew at noon.</textarea>
   <div id="v"></div>
-  <div class="row"><button class="btn pri" id="sign">Sign this message</button><button class="btn" id="fresh">New key</button><select id="alg" aria-label="Signature scheme" style="width:auto;flex:1 1 180px"><option value="ml_dsa44">ML-DSA-44, for payments</option><option value="ml_dsa65">ML-DSA-65, for blocks</option></select></div>
+  <div class="row"><button class="btn pri" id="sign">Sign this message</button><button class="btn" id="fresh">New key</button><select id="alg" aria-label="Signature scheme" style="width:auto;flex:1 1 180px"><option value="ml_dsa44">ML-DSA-44 (NIST category 2)</option><option value="ml_dsa65">ML-DSA-65 (NIST category 3)</option></select></div>
   <div class="nums" id="t"></div>
   <p class="sub" style="margin-top:18px">Type in the box and the check runs again after each letter, against the signature you already made. To get a valid one for the new text you need the secret key, and that never leaves this tab.</p></div>
  <div class="card pn"><h3>The signature, one square per byte</h3><canvas id="map" aria-label="The signature drawn as a grid of bytes"></canvas><div class="sz"><span id="hov">Click a square to change that byte.</span><button class="btn" id="undo" hidden style="padding:7px 11px">Put it back</button></div>
@@ -22,7 +22,7 @@
 </div>
 <div class="three">
  <div class="card"><span class="kick">What you are looking at</span><b>A lattice signature</b><p>The pale squares at the top left are the size of a whole 64-byte Ed25519 signature. The rest is what ML-DSA needs. The extra size is the price of a problem that Shor's algorithm does not solve.</p></div>
- <div class="card"><span class="kick">The code</span><b>The same one the wallet uses</b><p>The key, the signature and the check come from <a href="/vendor/pq.js">one 14 KB file</a>, built from the open-source noble library. It follows FIPS 204, so any other implementation can check the result.</p></div>
+ <div class="card"><span class="kick">The code</span><b>The same one yew.js ships</b><p>The key, the signature and the check come from <a href="/vendor/pq.js">one 14 KB file</a>, built from the open-source noble library, the same code the yew.js library exports. It follows FIPS 204, so any other implementation can check the result. YEW accounts on Ink sign with hash-based one-time keys instead, because they cost far less gas to check; the <a href="/#how">home page</a> draws one.</p></div>
  <div class="card"><span class="kick">Randomness</span><b>Sign twice, get two</b><p>Press sign again without changing the text. The signature comes out different and still checks out. Each one mixes in 32 fresh random bytes, as the standard recommends.</p></div>
 </div>
 </main>

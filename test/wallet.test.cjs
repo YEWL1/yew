@@ -4,9 +4,11 @@ const { CLIENT, load, Storage, unhex, nativePub, nativeVerify, sha3 } = require(
 let K; test.before(async () => { globalThis.localStorage = new Storage(); K = await load('keys.js'); }); test.beforeEach(() => { globalThis.localStorage = new Storage(); });
 const SEED = '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f', ADDRESS = 'yew1373c7bf2cac5bd2a6c35933bab0fa1c951f22247';
 
-test('the example in the whitepaper is what the code gives', () => {
-  assert.equal(K.saveWallet(SEED).addr, ADDRESS); assert.equal('yew1' + sha3(nativePub('ML-DSA-44', unhex(SEED))).slice(0, 40), ADDRESS);
-  const paper = fs.readFileSync(path.join(CLIENT, 'whitepaper.html'), 'utf8'), box = /id="vector">([\s\S]*?)<\/pre>/.exec(paper)[1].replace(/\s+/g, ''); assert.equal(box, 'seed' + SEED + 'hash' + sha3(nativePub('ML-DSA-44', unhex(SEED))) + 'address' + ADDRESS);
+test('the account example in the whitepaper is what the wallet code gives', async () => {
+  const acct = await load('account.js'), hs = await load('hashsig.js'), k = acct.keysFor(SEED, 57073), t = hs.tree(hs.bytes('0x' + k), 0);
+  const paper = fs.readFileSync(path.join(CLIENT, 'whitepaper.html'), 'utf8'), box = /id="vector">([\s\S]*?)<\/pre>/.exec(paper)[1].replace(/\s+/g, '');
+  assert.equal(box, 'secret' + SEED + 'chain57073(Ink)seed' + hs.hex(t.seed).slice(2) + 'root' + hs.hex(hs.rootOfTree(t.levels)).slice(2));
+  assert.notEqual(acct.keysFor(SEED, 1), k, 'another chain, other keys');
 });
 test('a new wallet is saved, read back, replaced and forgotten', () => {
   assert.equal(K.wallet(), null); const a = K.saveWallet(); assert.match(a.seed, /^[0-9a-f]{64}$/); assert.match(a.addr, K.ADDR); assert.equal(a.saved, true); assert.equal(K.wallet().addr, a.addr);
