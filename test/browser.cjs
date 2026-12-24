@@ -1,12 +1,12 @@
-// The real pages in real Chrome, served by server/site.js before the contracts are deployed (no ink.json), so every page
+// The real pages in real Chrome, served by server/site.js as if the contracts were not deployed yet, so every page
 // has to say so and show nothing made up. The flow against deployed contracts is covered by contracts/test/ForkE2E.t.sol
 // and was run through these pages against a local chain (see contracts/README.md).
 //   node test/browser.cjs            add NET=1 to also scan live addresses, SHOTS=<folder> to keep pictures
 'use strict';
+process.env.YEW_DEPLOYMENTS = 'none.json';
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), server = require('../server/site.js'), { nativeVerify, unhex } = require('./lib.cjs');
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => p && fs.existsSync(p));
 if (!CHROME) { console.log('Skipped: no Chrome found. Set CHROME to its path.'); process.exit(0); }
-if (server.conf.deployed) { console.log('Skipped: this checkout has contracts/deployments/ink.json; these checks are for the pages before deployment.'); process.exit(0); }
 const RETIRED = { explorer: '/', node: '/docs', validators: '/docs', rpc: '/docs', points: '/launchpad', forge: '/launchpad', vault: '/wallet', lifeboat: '/wallet', migrate: '/docs' };
 const CLIENT = path.join(__dirname, '..', 'client'), PAGES = fs.readdirSync(CLIENT).filter((f) => f.endsWith('.html') && f !== '404.html' && !RETIRED[f.slice(0, -5)]).map((f) => '/' + (f === 'index.html' ? '' : f.slice(0, -5))), SIZES = [[1440, 900], [768, 1024], [375, 812]], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NEEDS = ['/', '/wallet', '/launchpad', '/dex']; // pages that read the contracts, and so must say they are not deployed
