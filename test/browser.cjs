@@ -43,7 +43,7 @@ let passed = 0, failed = 0; const ok = (name, cond, extra = '') => { cond ? pass
     // the drawing on the whitepaper's cover keeps clear of the words
     for (const [w, h] of SIZES) { await size(w, h); await open('/whitepaper'); ok(`${w}px the cover drawing stays above the title`, await run(() => { const at = (s) => document.querySelector(s).getBoundingClientRect(), c = at('#cv'); return c.height > 120 && c.top >= at('.cover .hd').bottom && c.bottom <= at('h1').top; })); }
     await open('/'); ok('the home page shows dashes, not numbers, until the contracts are live', await run(() => ['s_tok', 's_grad', 's_eth', 's_pools', 's_tr'].every((i) => document.getElementById(i).textContent.trim() === '–')));
-    await open('/launchpad'); ok('the launchpad lists no tokens', await run(() => !document.querySelector('a[href^="/launchpad/0x"]') && /not deployed/i.test(document.body.innerText)));
+    await open('/launchpad'); ok('the launchpad lists no tokens', (await until(() => /not deployed/i.test(document.body.innerText))) && (await run(() => !document.querySelector('a[href^="/launchpad/0x"]'))));
     await open('/dex'); ok('the DEX lists no pools and cannot swap', await run(() => !document.querySelector('a[href^="/dex/0x"]') && [...document.querySelectorAll('button')].filter((b) => /^Sign and/i.test(b.textContent.trim())).every((b) => b.disabled)));
 
     // the wallet: make an account, back it up, remove it, restore it, all before the contracts exist

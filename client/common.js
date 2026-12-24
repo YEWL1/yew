@@ -40,12 +40,21 @@ function lineChart(box, rows, fmt) {
 // where the contracts are, read once per page from the site (see server/config.js)
 let siteConf; const getConf = () => (siteConf ||= fetch('/config.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 
+/** The token's address across the very top of every page. It scrolls away, and the menu below it moves up as it goes. */
+function addressBar() {
+  const H = 38, root = document.documentElement, bar = document.createElement('div'); bar.className = 'cabar';
+  bar.innerHTML = `<button aria-label="Copy the ${TICKER} contract address, ${SITE.token}"><b>${TICKER}</b><code>${SITE.token}</code><span>Copy</span></button>`;
+  bar.firstChild.onclick = () => copy(SITE.token); document.body.prepend(bar); root.classList.add('cab');
+  const place = () => root.style.setProperty('--cab', Math.max(0, H - scrollY) + 'px'); addEventListener('scroll', place, { passive: true }); place();
+}
+
 function shell(active, links) {
   const ext = (u, label, icon) => (u ? `<a class="btn ico" href="${u}" target="_blank" rel="noopener" aria-label="${label}">${icon}</a>` : '');
   const h = document.createElement('header'); h.className = 'nav';
   h.innerHTML = `<a class="logo" href="/">${LOGO}<span>${NAME}</span></a><nav>${(links || NAV).map(([u, l]) => `<a href="${u}" class="${active === u ? 'on' : ''}">${l}</a>`).join('')}</nav>
     <span class="pill" title="The YEW contracts on Ink"><span class="dot" id="navd"></span><span id="navh">Ink</span></span>${ext(SITE.x, NAME + ' on X', ICON_X)}${ext(SITE.github, NAME + ' on GitHub', ICON_GH)}<a class="btn ow" href="/wallet">Open wallet</a><button class="btn burger" aria-label="Menu" aria-expanded="false">Menu</button>`;
   document.body.prepend(h); const b = h.querySelector('.burger'), set = (open) => { h.classList.toggle('open', open); b.setAttribute('aria-expanded', open); };
+  if (SITE.token) addressBar();
   b.onclick = () => set(!h.classList.contains('open')); h.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => set(false)));
   const f = document.createElement('footer'); f.className = 'foot';
   f.innerHTML = `<div class="wrap"><a class="logo" href="/">${LOGO}<span>${NAME}</span></a><div class="fl">${[...NAV, ...MORE].map(([u, l]) => `<a href="${u}">${l}</a>`).join('')}${SITE.x ? `<a href="${SITE.x}" target="_blank" rel="noopener">X</a>` : ''}${SITE.github ? `<a href="${SITE.github}" target="_blank" rel="noopener">GitHub</a>` : ''}</div>
