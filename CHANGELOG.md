@@ -2,12 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
-## 0.2.0, not released yet
+## 0.2.0, 24 December 2026 (UTC)
 
 The project moves from planning a chain of its own to contracts on Ink.
 
 ### Added
 
+- **Live on Ink.** The account factory, the launchpad and the DEX, at the addresses in the README.
 - **YEW accounts.** A contract account on Ink that moves funds only on a Winternitz one-time signature (keccak-256, 1,024 keys under a Merkle root), opened by a CREATE2 factory with its first batch. No ECDSA owner.
 - **Launchpad.** Fixed-supply tokens with no owner, an ETH bonding curve, slippage limits and deadlines, a partial fill with refund on the last buy, pull-based creator and treasury fees, and graduation into a locked DEX pool.
 - **DEX.** x·y = k pools of ETH against one token, LP shares with 1,000 locked on the first deposit, slippage limits and deadlines.

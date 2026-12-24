@@ -1,6 +1,6 @@
 # Security
 
-YEW is in development and its contracts are not deployed yet. None of the code has had an outside audit: not the contracts, not the browser wallet, and not the ML-DSA library the lab bundles (noble post-quantum 0.2.1). A separate reviewer's findings and their fixes are listed in [contracts/README.md](contracts/README.md#review).
+YEW's contracts are live on Ink. None of the code has had an outside audit: not the contracts, not the browser wallet, and not the ML-DSA library the lab bundles (noble post-quantum 0.2.1). A separate reviewer's findings and their fixes are listed in [contracts/README.md](contracts/README.md#review).
 
 ## Reporting a problem
 

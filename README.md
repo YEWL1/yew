@@ -10,7 +10,14 @@ Post-quantum accounts, a launchpad and a DEX on Ink, the Ethereum layer 2 with c
 - **Launchpad.** Fixed-supply tokens with no owner, sold for ETH on a bonding curve. When a curve sells out, its ETH and the rest of the supply open a DEX pool whose shares are locked for good.
 - **DEX.** Constant-product pools of ETH against one token, 0.3% to liquidity providers, no protocol fee.
 
-**The contracts are not deployed on Ink yet.** Until they are, the site says so on every page that needs them. **There has been no outside audit.**
+**The contracts have been live on Ink since block 64573301. There has been no outside audit.**
+
+| Contract | Address |
+|---|---|
+| Account factory | [`0x7ec7393A64a44F6bd1C7Abfd6686F132fE041a5F`](https://explorer.inkonchain.com/address/0x7ec7393A64a44F6bd1C7Abfd6686F132fE041a5F) |
+| Launchpad | [`0x7c11F35Fd7a4dCaC290893d61435965bCF22D875`](https://explorer.inkonchain.com/address/0x7c11F35Fd7a4dCaC290893d61435965bCF22D875) |
+| DEX | [`0xEbeb585d87480836ed87c988a236103711F816B7`](https://explorer.inkonchain.com/address/0xEbeb585d87480836ed87c988a236103711F816B7) |
+| Treasury (a YEW account) | [`0x8443C794718654C3edF35e42E674f6888dAA5965`](https://explorer.inkonchain.com/address/0x8443C794718654C3edF35e42E674f6888dAA5965) |
 
 ## Run it
 

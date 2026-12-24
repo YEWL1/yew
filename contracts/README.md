@@ -15,7 +15,7 @@ Post-quantum accounts, a launchpad and a DEX for Ink (chain id 57073). Solidity 
 | `test/` | Unit, fuzz and invariant tests, the review's regression tests, batches signed by the browser code, and the end-to-end test on a copy of Ink |
 | `bench/` | The account comparison that picked the design: a Falcon-512 account and a hash-based account, measured on a copy of Ink |
 | `deployments/account.json` | The account's init code hash and runtime, from the build (`node ../scripts/account-code.cjs`) |
-| `deployments/ink.json` | Written by a real deployment. Not there yet: nothing is deployed. |
+| `deployments/ink.json` | Written by the deployment on Ink (block 64573301): the addresses the website reads |
 
 ## Run the tests
 

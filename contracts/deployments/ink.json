@@ -1,0 +1,11 @@
+{
+  "chainId": 57073,
+  "deployer": "0xc7B0380DC3557c4358c56a83e8F5e9C1697dAC68",
+  "dex": "0xEbeb585d87480836ed87c988a236103711F816B7",
+  "factory": "0x7ec7393A64a44F6bd1C7Abfd6686F132fE041a5F",
+  "initCodeHash": "0x4a33b2fad96e28eed007d3ef07ff6764f0913b266d85b0b510b7bfaf35ae734c",
+  "launchpad": "0x7c11F35Fd7a4dCaC290893d61435965bCF22D875",
+  "startBlock": 64573301,
+  "treasury": "0x8443C794718654C3edF35e42E674f6888dAA5965",
+  "virtualEth": "3000000000000000000"
+}

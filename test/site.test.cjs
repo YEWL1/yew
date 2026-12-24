@@ -1,4 +1,5 @@
 'use strict';
+process.env.YEW_DEPLOYMENTS = 'none.json'; // the server below runs as if the contracts were not deployed
 const test = require('node:test'), assert = require('assert'), fs = require('fs'), path = require('path'), net = require('net'), zlib = require('zlib'), server = require('../server/site.js'), CLIENT = path.join(__dirname, '..', 'client');
 let base, port; test.before(() => new Promise((r) => server.listen(0, '127.0.0.1', () => { port = server.address().port; base = 'http://127.0.0.1:' + port; r(); }))); test.after(() => server.close());
 // fetch() tidies paths before sending them, so path tricks go over a raw socket
@@ -10,6 +11,11 @@ test('every page has a short address', async () => { assert.equal(pages.length, 
 test('pages from the plan for a chain of its own move to the page that took their place', async () => { const to = { explorer: '/', node: '/docs', validators: '/docs', rpc: '/docs', points: '/launchpad', forge: '/launchpad', vault: '/wallet', lifeboat: '/wallet', migrate: '/docs', faucet: '/wallet' }; for (const [k, v] of Object.entries(to)) for (const p of ['/' + k, '/' + k + '.html', '/' + k + '/block/5']) { const r = await fetch(base + p, { redirect: 'manual' }); assert.equal(r.status, 301, p); assert.equal(r.headers.get('location'), v, p); } for (const k of RETIRED) assert.ok(fs.existsSync(path.join(CLIENT, k + '.html')), k + '.html is kept'); });
 test('unknown addresses get the 404 page', async () => { for (const p of ['/nope', '/nope.js', '/wallet/x', '/vendor', '/explorerx/1']) { const r = await fetch(base + p); assert.equal(r.status, 404, p); assert.match(await r.text(), /No branch/); } });
 test('nothing outside client/ can be read', async () => { for (const p of ['/../package.json', '/..%2fpackage.json', '/%2e%2e/package.json', '/..%5cpackage.json', '/vendor/../../package.json', '/vendor/..%2f..%2fserver/site.js', '/%00', '//etc/passwd', '/C:/Windows/win.ini']) { const s = await raw('GET ' + p); assert.match(s, /^HTTP\/1\.1 40[04]/, p); assert.ok(!/"engines"|createServer/.test(s), p); } });
+test('the deployment file holds the contracts on Ink, and the README lists them', () => {
+  const root = path.join(__dirname, '..'), at = (f) => JSON.parse(fs.readFileSync(path.join(root, 'contracts', 'deployments', f), 'utf8')), ink = at('ink.json'), c = require('../server/config.js').load({}), readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.equal(c.deployed, true); assert.equal(c.chainId, 57073); assert.equal(c.startBlock, ink.startBlock); assert.equal(c.initCodeHash, at('account.json').initCodeHash.toLowerCase());
+  for (const k of ['factory', 'launchpad', 'dex', 'treasury']) { assert.match(ink[k], /^0x[0-9a-fA-F]{40}$/); assert.equal(c[k], ink[k].toLowerCase()); assert.ok(readme.includes(ink[k]), k); }
+});
 test('until the contracts are deployed, the API says so and makes nothing up', async () => {
   const c = await (await fetch(base + '/config.json')).json(); assert.equal(c.deployed, false); assert.equal(c.chainId, 57073); assert.equal(c.factory, null); assert.equal(c.launchpad, null); assert.equal(c.dex, null); assert.equal(c.relay.on, false); assert.match(c.initCodeHash, /^0x[0-9a-f]{64}$/); assert.ok(!/RELAYER|KEY|serverRpc/i.test(JSON.stringify(c)), 'no server-only values');
   const h = await (await fetch(base + '/healthz')).json(); assert.equal(h.ok, true); assert.equal(h.deployed, false); assert.equal(h.relay, false);
